@@ -1,11 +1,9 @@
 package de.melone.hideandseak.listener;
 
 import de.melone.hideandseak.manager.ConfigManager;
+import de.melone.hideandseak.manager.MessageManager;
 import de.melone.hideandseak.manager.PhaseManager;
 import de.melone.hideandseak.manager.RoleManager;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -33,11 +31,14 @@ public class CombatListener implements Listener {
     private final ConfigManager config;
     private final PhaseManager phases;
     private final RoleManager roles;
+    private final MessageManager messages;
 
-    public CombatListener(ConfigManager config, PhaseManager phases, RoleManager roles) {
+    public CombatListener(ConfigManager config, PhaseManager phases, RoleManager roles,
+                          MessageManager messages) {
         this.config = config;
         this.phases = phases;
         this.roles = roles;
+        this.messages = messages;
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -83,11 +84,9 @@ public class CombatListener implements Listener {
         // die Platzierung wird ueberall gleich berechnet.
         phases.eliminate(victim);
 
-        // Fester Text - wandert in Phase 2 in die messages.yml.
-        Bukkit.broadcast(Component.text(victim.getName(), NamedTextColor.GRAY)
-                .append(Component.text(" wurde von ", NamedTextColor.WHITE))
-                .append(Component.text(attacker.getName(), NamedTextColor.RED))
-                .append(Component.text(" gefunden.", NamedTextColor.WHITE)));
+        messages.broadcast("game.player-found",
+                MessageManager.placeholder("spieler", victim.getName()),
+                MessageManager.placeholder("sucher", attacker.getName()));
     }
 
     /** Loest auch Pfeile und Wuerfe auf den Schuetzen dahinter auf. */

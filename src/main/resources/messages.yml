@@ -1,0 +1,68 @@
+# ═══════════════════════════════════════════════════════════════════════════
+#  HideAndSeak - Texte
+#
+#  Alle Texte sind frei anpassbar. Format ist MiniMessage:
+#    <red>Text</red>        Farbe
+#    <bold>Text</bold>      fett
+#    <gradient:red:blue>    Farbverlauf
+#    <spieler>              Platzhalter, siehe Kommentar an der Zeile
+#
+#  Farben und Platzhalter stehen ueber jeder Gruppe.
+#  Fehlt ein Eintrag, greift der Standard aus dem Plugin.
+# ═══════════════════════════════════════════════════════════════════════════
+
+
+# Wird allen Meldungen vorangestellt, die an Spieler gehen.
+prefix: "<dark_gray>[<gold>H&S</gold>]</dark_gray> "
+
+
+# ── Rundenverlauf ──────────────────────────────────────────────────────────
+
+game:
+  # <dauer> = Laenge der Phase, z.B. "1:00"
+  hiding-started: "<green>Die Versteckphase beginnt.</green> <gray>Ihr habt <dauer>.</gray>"
+  seeking-started: "<red>Die Suchphase beginnt!</red>"
+  round-ended: "<gold>Die Runde ist beendet.</gold>"
+  round-stopped: "<yellow>Die Runde wurde abgebrochen.</yellow>"
+
+  paused: "<yellow>Die Runde ist pausiert.</yellow>"
+  resumed: "<green>Weiter geht's.</green>"
+
+  # <spieler> = wer gefunden wurde, <sucher> = wer ihn gefunden hat
+  player-found: "<gray><spieler></gray> <white>wurde von</white> <red><sucher></red> <white>gefunden.</white>"
+
+  # Fuer alle, die mitten in einer Runde dazukommen
+  joined-during-round: "<yellow>Es laeuft gerade eine Runde - du bist ab der naechsten dabei.</yellow>"
+
+
+# ── Rundenstart abgelehnt ──────────────────────────────────────────────────
+#
+#  <soll> = geforderte Anzahl, <ist> = tatsaechliche Anzahl
+#  <rolle> = Name der Rolle, wie in der config.yml eingestellt
+
+start-failed:
+  round-already-running: "<red>Es laeuft bereits eine Runde.</red>"
+  lobby-spawn-missing: "<red>Der Lobby-Spawn ist nicht gesetzt.</red> <gray>Stell dich hin und nutze /setlobbyspawn.</gray>"
+  game-spawn-missing: "<red>Der Spielfeld-Spawn ist nicht gesetzt.</red> <gray>Stell dich hin und nutze /setgamespawn.</gray>"
+  not-enough-hiders: "<red>Zu wenige <rolle>.</red> <gray>Gebraucht: <soll>, vorhanden: <ist>.</gray>"
+  not-enough-seekers: "<red>Zu wenige <rolle>.</red> <gray>Gebraucht: <soll>, vorhanden: <ist>.</gray>"
+
+
+# ── Weltgrenze ─────────────────────────────────────────────────────────────
+#
+#  <sekunden> = verbleibende Zeit bis zum Ausscheiden
+
+border:
+  warning-title: "<red>Ausserhalb der Grenze!</red>"
+  warning-subtitle: "<yellow>Noch <sekunden> Sekunden</yellow>"
+  eliminated: "<red>Du warst zu lange ausserhalb der Grenze und bist ausgeschieden.</red>"
+
+
+# ── Fortschrittsleiste ─────────────────────────────────────────────────────
+#
+#  <zeit> = verbleibende Zeit, z.B. "2:31"
+
+bossbar:
+  hiding: "Verstecken - <zeit>"
+  seeking: "Suchen - <zeit>"
+  paused-suffix: "<yellow> (pausiert)</yellow>"

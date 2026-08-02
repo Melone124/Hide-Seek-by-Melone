@@ -1,8 +1,6 @@
 package de.melone.hideandseak.manager;
 
 import de.melone.hideandseak.HideAndSeak;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -31,16 +29,19 @@ public class BorderEnforcer {
     private final HideAndSeak plugin;
     private final ConfigManager config;
     private final PhaseManager phases;
+    private final MessageManager messages;
 
     /** Wie lange jemand ununterbrochen ausserhalb der Grenze ist, in Sekunden. */
     private final Map<UUID, Integer> secondsOutside = new HashMap<>();
 
     private BukkitTask task;
 
-    public BorderEnforcer(HideAndSeak plugin, ConfigManager config, PhaseManager phases) {
+    public BorderEnforcer(HideAndSeak plugin, ConfigManager config, PhaseManager phases,
+                          MessageManager messages) {
         this.plugin = plugin;
         this.config = config;
         this.phases = phases;
+        this.messages = messages;
     }
 
     public void start() {
@@ -104,15 +105,14 @@ public class BorderEnforcer {
 
     private void warn(Player player, int secondsLeft) {
         player.showTitle(Title.title(
-                Component.text("Ausserhalb der Grenze!", NamedTextColor.RED),
-                Component.text("Noch " + secondsLeft + " Sekunden", NamedTextColor.YELLOW),
+                messages.get("border.warning-title"),
+                messages.get("border.warning-subtitle",
+                        MessageManager.placeholder("sekunden", secondsLeft)),
                 Title.Times.times(Duration.ZERO, Duration.ofMillis(1200), Duration.ofMillis(300))));
     }
 
     private void eliminate(Player player) {
-        player.sendMessage(Component.text(
-                "Du warst zu lange ausserhalb der Grenze und bist ausgeschieden.",
-                NamedTextColor.RED));
+        messages.send(player, "border.eliminated");
 
         // Ueber den zentralen Weg, damit Ausscheiden ueberall gleich ablaeuft.
         phases.eliminate(player);

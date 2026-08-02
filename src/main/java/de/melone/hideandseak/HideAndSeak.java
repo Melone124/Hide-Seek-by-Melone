@@ -8,6 +8,7 @@ import de.melone.hideandseak.manager.BorderEnforcer;
 import de.melone.hideandseak.manager.BorderManager;
 import de.melone.hideandseak.manager.BuildModeManager;
 import de.melone.hideandseak.manager.ConfigManager;
+import de.melone.hideandseak.manager.MessageManager;
 import de.melone.hideandseak.manager.PhaseManager;
 import de.melone.hideandseak.manager.RoleManager;
 import org.bukkit.Bukkit;
@@ -29,6 +30,7 @@ import org.bukkit.scoreboard.Scoreboard;
 public final class HideAndSeak extends JavaPlugin {
 
     private ConfigManager configManager;
+    private MessageManager messageManager;
     private RoleManager roleManager;
     private PhaseManager phaseManager;
     private BorderManager borderManager;
@@ -38,6 +40,7 @@ public final class HideAndSeak extends JavaPlugin {
     @Override
     public void onEnable() {
         this.configManager = new ConfigManager(this);
+        this.messageManager = new MessageManager(this);
 
         // Ein gemeinsames Spielbrett fuer Teams und spaeter die Seitenleiste.
         // Es wird hier erzeugt und hereingereicht, statt dass ein Manager es
@@ -45,12 +48,12 @@ public final class HideAndSeak extends JavaPlugin {
         Scoreboard board = Bukkit.getScoreboardManager().getNewScoreboard();
 
         this.roleManager = new RoleManager(this, configManager, board);
-        this.phaseManager = new PhaseManager(this, configManager, roleManager);
+        this.phaseManager = new PhaseManager(this, configManager, roleManager, messageManager);
 
         this.borderManager = new BorderManager(this, configManager);
         phaseManager.addListener(borderManager);
 
-        this.borderEnforcer = new BorderEnforcer(this, configManager, phaseManager);
+        this.borderEnforcer = new BorderEnforcer(this, configManager, phaseManager, messageManager);
         borderEnforcer.start();
 
         this.buildModeManager = new BuildModeManager();
@@ -58,7 +61,7 @@ public final class HideAndSeak extends JavaPlugin {
         registerListeners(
                 new ConnectionListener(phaseManager, roleManager, buildModeManager),
                 new MovementListener(phaseManager, roleManager, buildModeManager),
-                new CombatListener(configManager, phaseManager, roleManager),
+                new CombatListener(configManager, phaseManager, roleManager, messageManager),
                 new WorldProtectionListener(configManager, buildModeManager));
 
         // Beim Neuladen im laufenden Betrieb sind bereits Spieler online.
@@ -92,6 +95,10 @@ public final class HideAndSeak extends JavaPlugin {
 
     public ConfigManager getConfigManager() {
         return configManager;
+    }
+
+    public MessageManager getMessageManager() {
+        return messageManager;
     }
 
     public RoleManager getRoleManager() {

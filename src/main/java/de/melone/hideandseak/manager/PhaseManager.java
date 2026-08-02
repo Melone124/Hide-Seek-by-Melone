@@ -90,6 +90,7 @@ public class PhaseManager {
     private final HideAndSeak plugin;
     private final ConfigManager config;
     private final RoleManager roles;
+    private final MessageManager messages;
     private final List<PhaseListener> listeners = new ArrayList<>();
 
     private Phase phase = Phase.LOBBY;
@@ -99,10 +100,12 @@ public class PhaseManager {
     private BukkitTask ticker;
     private BossBar bossBar;
 
-    public PhaseManager(HideAndSeak plugin, ConfigManager config, RoleManager roles) {
+    public PhaseManager(HideAndSeak plugin, ConfigManager config, RoleManager roles,
+                        MessageManager messages) {
         this.plugin = plugin;
         this.config = config;
         this.roles = roles;
+        this.messages = messages;
     }
 
     public void addListener(PhaseListener listener) {
@@ -163,10 +166,20 @@ public class PhaseManager {
         return StartResult.ok();
     }
 
-    /** Bricht die Runde ab und schickt alle zurueck in die Lobby. */
+    /**
+     * Bricht die Runde ab und schickt alle zurueck in die Lobby.
+     *
+     * <p>Meldet sich nur, wenn tatsaechlich etwas abgebrochen wurde. Die
+     * Vorversion verkuendete auch dann einen Abbruch, wenn gar nichts lief.
+     */
     public void stopGame() {
+        boolean wasRunning = phase != Phase.LOBBY;
         paused = false;
         transitionTo(Phase.LOBBY);
+
+        if (wasRunning) {
+            messages.broadcast("game.round-stopped");
+        }
     }
 
     /** Beendet die Runde regulaer, mit Auswertung. */
@@ -187,6 +200,8 @@ public class PhaseManager {
     public void setPaused(boolean paused) {
         this.paused = paused;
         updateBossBar();
+
+        messages.broadcast(paused ? "game.paused" : "game.resumed");
 
         for (PhaseListener listener : listeners) {
             listener.onPauseChanged(paused);
@@ -291,10 +306,11 @@ public class PhaseManager {
                     PotionEffectType.BLINDNESS, PotionEffect.INFINITE_DURATION, 0, false, false));
         }
 
-        startPhaseTimer(config.getHidingDuration(),
-                config.getCountdownColorHiding());
+        int duration = config.getHidingDuration();
+        startPhaseTimer(duration, config.getCountdownColorHiding());
 
-        broadcast(Component.text("Die Versteckphase beginnt.", NamedTextColor.GREEN));
+        messages.broadcast("game.hiding-started",
+                MessageManager.placeholder("dauer", MessageManager.formatTime(duration)));
     }
 
     private void enterSeeking() {
@@ -311,7 +327,7 @@ public class PhaseManager {
         startPhaseTimer(config.getSeekingDuration(),
                 config.getCountdownColorSeeking());
 
-        broadcast(Component.text("Die Suchphase beginnt.", NamedTextColor.RED));
+        messages.broadcast("game.seeking-started");
 
         // Falls gar niemand versteckt ist, endet die Runde sofort wieder.
         checkForGameEnd();
@@ -326,7 +342,7 @@ public class PhaseManager {
             clearEffects(player);
         }
 
-        broadcast(Component.text("Die Runde ist beendet.", NamedTextColor.GOLD));
+        messages.broadcast("game.round-ended");
 
         // Zurueck in die Lobby, ohne dass jemand eingreifen muss. In der
         // Vorversion blieb das Spiel hier nach jeder Runde stehen.
@@ -422,16 +438,13 @@ public class PhaseManager {
     }
 
     private Component buildBossBarTitle() {
-        String label = switch (phase) {
-            case HIDING -> "Verstecken";
-            case SEEKING -> "Suchen";
-            case GAME_OVER -> "Runde beendet";
-            case LOBBY -> "Lobby";
-        };
+        String path = phase == PhaseManager.Phase.HIDING ? "bossbar.hiding" : "bossbar.seeking";
 
-        Component title = Component.text(label + " - " + formatTime(remainingSeconds));
+        Component title = messages.get(path, MessageManager.placeholder(
+                "zeit", MessageManager.formatTime(remainingSeconds)));
+
         if (paused) {
-            title = title.append(Component.text("  (pausiert)", NamedTextColor.YELLOW));
+            title = title.append(messages.get("bossbar.paused-suffix"));
         }
         return title;
     }
@@ -446,11 +459,6 @@ public class PhaseManager {
         bossBar = null;
     }
 
-    private static String formatTime(int seconds) {
-        int safe = Math.max(0, seconds);
-        return String.format("%d:%02d", safe / 60, safe % 60);
-    }
-
     // ── An- und Abmelden ────────────────────────────────────────────────────
 
     /**
@@ -461,9 +469,7 @@ public class PhaseManager {
     public void handlePlayerJoin(Player player) {
         if (isRoundRunning() || phase == Phase.GAME_OVER) {
             player.setGameMode(GameMode.SPECTATOR);
-            player.sendMessage(Component.text(
-                    "Es laeuft gerade eine Runde - du bist ab der naechsten dabei.",
-                    NamedTextColor.YELLOW));
+            messages.send(player, "game.joined-during-round");
         }
 
         if (bossBar != null) {
@@ -489,10 +495,5 @@ public class PhaseManager {
 
     private void clearEffects(Player player) {
         player.removePotionEffect(PotionEffectType.BLINDNESS);
-    }
-
-    private void broadcast(Component message) {
-        // Feste Texte - sie wandern in Phase 2 in die messages.yml.
-        Bukkit.broadcast(message);
     }
 }
