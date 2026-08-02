@@ -15,8 +15,10 @@ import org.bukkit.scoreboard.Team;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -40,11 +42,14 @@ public class RoleManager {
     /** Rolle eines Spielers. Jeder hat genau eine, Versteckter ist der Standard. */
     public enum Role {
         HIDER,
-        SEEKER
+        SEEKER,
+        /** Sieht zu, spielt nicht mit. Wird nach jeder Runde wieder Versteckter. */
+        SPECTATOR
     }
 
     private static final String TEAM_HIDER = "hs_hider";
     private static final String TEAM_SEEKER = "hs_seeker";
+    private static final String TEAM_SPECTATOR = "hs_spectator";
 
     private final ConfigManager config;
     private final Scoreboard board;
@@ -52,11 +57,15 @@ public class RoleManager {
     /** Kennzeichnet die ausgeteilte Waffe, damit eine nachgebaute nicht zaehlt. */
     private final NamespacedKey swordKey;
 
-    /** Nur die Suchenden werden gefuehrt - alle uebrigen sind Versteckte. */
-    private final Set<UUID> seekers = new HashSet<>();
+    /**
+     * Abweichungen vom Standard. Wer hier nicht steht, ist Versteckter - das
+     * gilt auch fuer Spieler, die noch nie auf dem Server waren.
+     */
+    private final Map<UUID, Role> assigned = new HashMap<>();
 
     private final Team hiderTeam;
     private final Team seekerTeam;
+    private final Team spectatorTeam;
 
     /** Ob Suchende gerade leuchten duerfen - waehrend der Suchphase. */
     private boolean glowActive;
@@ -68,6 +77,7 @@ public class RoleManager {
 
         this.hiderTeam = createTeam(TEAM_HIDER);
         this.seekerTeam = createTeam(TEAM_SEEKER);
+        this.spectatorTeam = createTeam(TEAM_SPECTATOR);
 
         applySettings();
     }
@@ -75,39 +85,70 @@ public class RoleManager {
     // ── Zuteilung ───────────────────────────────────────────────────────────
 
     public Role getRole(Player player) {
-        return seekers.contains(player.getUniqueId()) ? Role.SEEKER : Role.HIDER;
+        return assigned.getOrDefault(player.getUniqueId(), Role.HIDER);
     }
 
     public boolean isHider(Player player) {
-        return !isSeeker(player);
+        return getRole(player) == Role.HIDER;
     }
 
     public boolean isSeeker(Player player) {
-        return seekers.contains(player.getUniqueId());
+        return getRole(player) == Role.SEEKER;
+    }
+
+    public boolean isSpectator(Player player) {
+        return getRole(player) == Role.SPECTATOR;
     }
 
     /** Ernennt jemanden zum Suchenden und teilt die Waffe aus. */
     public void makeSeeker(Player player) {
-        seekers.add(player.getUniqueId());
-        applyTeam(player);
-        giveSeekerSword(player);
-        updateGlow(player);
+        setRole(player, Role.SEEKER);
     }
 
     /** Macht jemanden wieder zum Versteckten und nimmt die Waffe ab. */
     public void makeHider(Player player) {
-        seekers.remove(player.getUniqueId());
-        applyTeam(player);
-        removeSeekerSword(player);
-        player.setGlowing(false);
+        setRole(player, Role.HIDER);
     }
 
     public void setRole(Player player, Role role) {
-        if (role == Role.SEEKER) {
-            makeSeeker(player);
+        if (role == Role.HIDER) {
+            assigned.remove(player.getUniqueId());
         } else {
-            makeHider(player);
+            assigned.put(player.getUniqueId(), role);
         }
+
+        applyTeam(player);
+
+        if (role == Role.SEEKER) {
+            giveSeekerSword(player);
+        } else {
+            removeSeekerSword(player);
+        }
+
+        // Zuschauer sein heisst zusehen - der Spielmodus gehoert zur Rolle.
+        // Der Weg zurueck laeuft ueber PhaseManager.revive(), weil dort auch
+        // das Teleportieren sitzt.
+        if (role == Role.SPECTATOR) {
+            player.setGameMode(GameMode.SPECTATOR);
+        }
+
+        updateGlow(player);
+    }
+
+    /**
+     * Macht alle Zuschauer wieder zu Versteckten.
+     *
+     * <p>Laeuft beim Wechsel in die Lobby: Versteckte und Suchende bleiben, wie
+     * sie sind, Zuschauer nicht - sonst bliebe jemand versehentlich dauerhaft
+     * draussen.
+     */
+    public void resetSpectators() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (isSpectator(player)) {
+                setRole(player, Role.HIDER);
+            }
+        }
+        assigned.values().removeIf(role -> role == Role.SPECTATOR);
     }
 
     /**
@@ -124,11 +165,7 @@ public class RoleManager {
         List<Player> chosen = new ArrayList<>(pool.subList(0, amount));
 
         for (Player player : pool) {
-            if (chosen.contains(player)) {
-                makeSeeker(player);
-            } else {
-                makeHider(player);
-            }
+            setRole(player, chosen.contains(player) ? Role.SEEKER : Role.HIDER);
         }
         return chosen;
     }
@@ -138,7 +175,7 @@ public class RoleManager {
      * Aufstellung bleibt sonst ueber Runden hinweg erhalten.
      */
     public void resetRoles() {
-        seekers.clear();
+        assigned.clear();
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             removeSeekerSword(player);
@@ -149,6 +186,7 @@ public class RoleManager {
         // Eintraege von Spielern loesen, die gerade offline sind - sonst blieben
         // sie im Team haengen und faerbten den Namen bei Rueckkehr weiter.
         clearOfflineEntries(seekerTeam);
+        clearOfflineEntries(spectatorTeam);
     }
 
     // ── Abfragen ────────────────────────────────────────────────────────────
@@ -204,11 +242,19 @@ public class RoleManager {
 
     /** Name der Rolle, wie er konfiguriert ist. */
     public String getRoleName(Role role) {
-        return role == Role.SEEKER ? config.getSeekerName() : config.getHiderName();
+        return switch (role) {
+            case SEEKER -> config.getSeekerName();
+            case SPECTATOR -> config.getSpectatorName();
+            case HIDER -> config.getHiderName();
+        };
     }
 
     public NamedTextColor getRoleColor(Role role) {
-        return role == Role.SEEKER ? config.getSeekerColor() : config.getHiderColor();
+        return switch (role) {
+            case SEEKER -> config.getSeekerColor();
+            case SPECTATOR -> config.getSpectatorColor();
+            case HIDER -> config.getHiderColor();
+        };
     }
 
     /** Der Rollenname, fertig eingefaerbt. */
@@ -293,6 +339,7 @@ public class RoleManager {
     public void applySettings() {
         hiderTeam.color(config.getHiderColor());
         seekerTeam.color(config.getSeekerColor());
+        spectatorTeam.color(config.getSpectatorColor());
 
         Team.OptionStatus status = config.isNametagVisibility()
                 ? Team.OptionStatus.ALWAYS
@@ -307,13 +354,18 @@ public class RoleManager {
 
     private void applyTeam(Player player) {
         String entry = player.getName();
-        if (isSeeker(player)) {
-            hiderTeam.removeEntry(entry);
-            seekerTeam.addEntry(entry);
-        } else {
-            seekerTeam.removeEntry(entry);
-            hiderTeam.addEntry(entry);
+        Team target = switch (getRole(player)) {
+            case SEEKER -> seekerTeam;
+            case SPECTATOR -> spectatorTeam;
+            case HIDER -> hiderTeam;
+        };
+
+        for (Team team : new Team[]{hiderTeam, seekerTeam, spectatorTeam}) {
+            if (team != target) {
+                team.removeEntry(entry);
+            }
         }
+        target.addEntry(entry);
     }
 
     // ── An- und Abmelden ────────────────────────────────────────────────────
@@ -350,6 +402,7 @@ public class RoleManager {
         }
         unregister(hiderTeam);
         unregister(seekerTeam);
+        unregister(spectatorTeam);
     }
 
     private void unregister(Team team) {

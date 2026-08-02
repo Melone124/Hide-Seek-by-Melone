@@ -1,6 +1,7 @@
 package de.melone.hideandseak.manager;
 
 import de.melone.hideandseak.HideAndSeak;
+import de.melone.hideandseak.util.TextAnimator;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -171,6 +172,22 @@ public class ConfigManager {
 
     public void setSeekerColor(NamedTextColor color) {
         set("roles.seeker.color", colorName(color));
+    }
+
+    public String getSpectatorName() {
+        return cfg().getString("roles.spectator.name", "Zuschauer");
+    }
+
+    public void setSpectatorName(String name) {
+        set("roles.spectator.name", name);
+    }
+
+    public NamedTextColor getSpectatorColor() {
+        return parseColor("roles.spectator.color", NamedTextColor.DARK_GRAY);
+    }
+
+    public void setSpectatorColor(NamedTextColor color) {
+        set("roles.spectator.color", colorName(color));
     }
 
     // ── Spielstart ──────────────────────────────────────────────────────────
@@ -396,60 +413,106 @@ public class ConfigManager {
 
     // ── Scoreboard ──────────────────────────────────────────────────────────
 
-    public boolean isUseCustomName() {
-        return cfg().getBoolean("scoreboard.use-custom-name", false);
+    public boolean isScoreboardEnabled() {
+        return cfg().getBoolean("scoreboard.enabled", true);
     }
 
-    public void setUseCustomName(boolean use) {
-        set("scoreboard.use-custom-name", use);
+    public void setScoreboardEnabled(boolean enabled) {
+        set("scoreboard.enabled", enabled);
     }
 
-    public String getCustomName() {
-        return cfg().getString("scoreboard.custom-name", "Hide&Seek");
+    // Titel
+
+    public String getTitleText() {
+        return cfg().getString("scoreboard.title.text", "Hide&Seek");
     }
 
-    public void setCustomName(String name) {
-        set("scoreboard.custom-name", name);
+    public void setTitleText(String text) {
+        set("scoreboard.title.text", text);
     }
 
-    public NamedTextColor getNameColor() {
-        return parseColor("scoreboard.name-color", NamedTextColor.GOLD);
+    public TextAnimator.Animation getTitleAnimation() {
+        return TextAnimator.Animation.parse(
+                cfg().getString("scoreboard.title.animation"), TextAnimator.Animation.NONE);
     }
 
-    public void setNameColor(NamedTextColor color) {
-        set("scoreboard.name-color", colorName(color));
+    public void setTitleAnimation(TextAnimator.Animation animation) {
+        set("scoreboard.title.animation", animation.name().toLowerCase(Locale.ROOT));
     }
 
-    public boolean isGradient() {
-        return cfg().getBoolean("scoreboard.gradient", false);
+    public NamedTextColor getTitleColor() {
+        return parseColor("scoreboard.title.color", NamedTextColor.GOLD);
     }
 
-    public void setGradient(boolean gradient) {
-        set("scoreboard.gradient", gradient);
+    public void setTitleColor(NamedTextColor color) {
+        set("scoreboard.title.color", colorName(color));
     }
 
-    public boolean isShowSponsor() {
-        return cfg().getBoolean("scoreboard.show-sponsor", false);
+    public NamedTextColor getTitleSecondaryColor() {
+        return parseColor("scoreboard.title.secondary-color", NamedTextColor.YELLOW);
     }
 
-    public void setShowSponsor(boolean show) {
-        set("scoreboard.show-sponsor", show);
+    public void setTitleSecondaryColor(NamedTextColor color) {
+        set("scoreboard.title.secondary-color", colorName(color));
+    }
+
+    public int getTitleSpeed() {
+        return Math.max(1, cfg().getInt("scoreboard.title.speed", 2));
+    }
+
+    public void setTitleSpeed(int ticks) {
+        set("scoreboard.title.speed", Math.max(1, ticks));
+    }
+
+    // Sponsorenzeile
+
+    public boolean isSponsorEnabled() {
+        return cfg().getBoolean("scoreboard.sponsor.enabled", false);
+    }
+
+    public void setSponsorEnabled(boolean enabled) {
+        set("scoreboard.sponsor.enabled", enabled);
     }
 
     public String getSponsorText() {
-        return cfg().getString("scoreboard.sponsor-text", "");
+        return cfg().getString("scoreboard.sponsor.text", "");
     }
 
     public void setSponsorText(String text) {
-        set("scoreboard.sponsor-text", text);
+        set("scoreboard.sponsor.text", text);
+    }
+
+    public TextAnimator.Animation getSponsorAnimation() {
+        return TextAnimator.Animation.parse(
+                cfg().getString("scoreboard.sponsor.animation"), TextAnimator.Animation.NONE);
+    }
+
+    public void setSponsorAnimation(TextAnimator.Animation animation) {
+        set("scoreboard.sponsor.animation", animation.name().toLowerCase(Locale.ROOT));
     }
 
     public NamedTextColor getSponsorColor() {
-        return parseColor("scoreboard.sponsor-color", NamedTextColor.GRAY);
+        return parseColor("scoreboard.sponsor.color", NamedTextColor.GRAY);
     }
 
     public void setSponsorColor(NamedTextColor color) {
-        set("scoreboard.sponsor-color", colorName(color));
+        set("scoreboard.sponsor.color", colorName(color));
+    }
+
+    public NamedTextColor getSponsorSecondaryColor() {
+        return parseColor("scoreboard.sponsor.secondary-color", NamedTextColor.WHITE);
+    }
+
+    public void setSponsorSecondaryColor(NamedTextColor color) {
+        set("scoreboard.sponsor.secondary-color", colorName(color));
+    }
+
+    public int getSponsorSpeed() {
+        return Math.max(1, cfg().getInt("scoreboard.sponsor.speed", 2));
+    }
+
+    public void setSponsorSpeed(int ticks) {
+        set("scoreboard.sponsor.speed", Math.max(1, ticks));
     }
 
     // ── Hilfsmittel ─────────────────────────────────────────────────────────

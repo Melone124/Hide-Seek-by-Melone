@@ -11,6 +11,7 @@ import de.melone.hideandseak.manager.ConfigManager;
 import de.melone.hideandseak.manager.MessageManager;
 import de.melone.hideandseak.manager.PhaseManager;
 import de.melone.hideandseak.manager.RoleManager;
+import de.melone.hideandseak.manager.ScoreboardManager;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
@@ -36,6 +37,7 @@ public final class HideAndSeak extends JavaPlugin {
     private BorderManager borderManager;
     private BorderEnforcer borderEnforcer;
     private BuildModeManager buildModeManager;
+    private ScoreboardManager scoreboardManager;
 
     @Override
     public void onEnable() {
@@ -58,6 +60,11 @@ public final class HideAndSeak extends JavaPlugin {
 
         this.buildModeManager = new BuildModeManager();
 
+        this.scoreboardManager = new ScoreboardManager(this, configManager, messageManager,
+                roleManager, phaseManager, borderManager, board);
+        phaseManager.addListener(scoreboardManager);
+        scoreboardManager.start();
+
         registerListeners(
                 new ConnectionListener(phaseManager, roleManager, buildModeManager),
                 new MovementListener(phaseManager, roleManager, buildModeManager),
@@ -78,6 +85,9 @@ public final class HideAndSeak extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (scoreboardManager != null) {
+            scoreboardManager.stop();
+        }
         if (borderEnforcer != null) {
             borderEnforcer.stop();
         }
@@ -115,6 +125,10 @@ public final class HideAndSeak extends JavaPlugin {
 
     public BuildModeManager getBuildModeManager() {
         return buildModeManager;
+    }
+
+    public ScoreboardManager getScoreboardManager() {
+        return scoreboardManager;
     }
 
     private void registerListeners(Listener... listeners) {

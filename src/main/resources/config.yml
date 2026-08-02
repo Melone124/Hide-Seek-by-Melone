@@ -75,11 +75,16 @@ start:
 
 # ── Rollen ─────────────────────────────────────────────────────────────────
 #
-#  Es gibt genau zwei Rollen. Wer nichts zugewiesen bekommt, ist Versteckter -
-#  Suchende werden bewusst ernannt, per Befehl, Menue oder Auslosung.
+#  Drei Rollen. Wer nichts zugewiesen bekommt, ist Versteckter - Suchende und
+#  Zuschauer werden bewusst ernannt, per Befehl, Menue oder Auslosung.
 #
-#  Name und Farbe sind frei waehlbar. Die Farbe faerbt zugleich den Namen und
-#  das Leuchten, das haengt in Minecraft zusammen.
+#  Versteckte und Suchende bleiben ueber Runden hinweg bestehen. Zuschauer
+#  werden nach jeder Runde wieder zu Versteckten, damit niemand versehentlich
+#  dauerhaft draussen bleibt.
+#
+#  Name und Farbe sind frei waehlbar und werden ueberall uebernommen: im
+#  Scoreboard, ueber den Koepfen und in der Tab-Liste. Die Farbe faerbt
+#  zugleich den Namen und das Leuchten, das haengt in Minecraft zusammen.
 #
 #  Farben: black, dark_blue, dark_green, dark_aqua, dark_red, dark_purple,
 #          gold, gray, dark_gray, blue, green, aqua, red, light_purple,
@@ -92,6 +97,9 @@ roles:
   seeker:
     name: "Seeker"
     color: red
+  spectator:
+    name: "Zuschauer"
+    color: dark_gray
 
 
 # ── Darstellung ────────────────────────────────────────────────────────────
@@ -199,15 +207,33 @@ border:
 #          yellow, white
 
 scoreboard:
-  # Eigenen Titel statt des Standardtitels verwenden?
-  use-custom-name: false
-  custom-name: "Hide&Seek"
-  name-color: gold
+  # Seitenleiste ganz ein- oder ausschalten.
+  enabled: true
 
-  # Titel als Regenbogen-Farbverlauf darstellen (uebersteuert name-color).
-  gradient: false
+  # Ueberschrift der Seitenleiste.
+  title:
+    text: "Hide&Seek"
 
-  # Zusaetzliche Zeile fuer Sponsoren - gedacht fuer Events und Streams.
-  show-sponsor: false
-  sponsor-text: ""
-  sponsor-color: gray
+    # keine    - feste Farbe, siehe unten
+    # regenbogen - der Farbverlauf wandert durch den Text
+    # welle    - ein heller Punkt laeuft von links nach rechts
+    # pulsieren - sanfter Wechsel zwischen beiden Farben
+    # blinken  - harter Wechsel zwischen beiden Farben
+    animation: regenbogen
+
+    color: gold
+    secondary-color: yellow
+
+    # Wie viele Ticks ein Animationsschritt dauert. Kleiner = schneller.
+    # 20 Ticks sind eine Sekunde.
+    speed: 2
+
+  # Zusaetzliche Zeile ganz unten - gedacht fuer Events und Streams.
+  # Die gleichen Animationen wie beim Titel stehen zur Verfuegung.
+  sponsor:
+    enabled: false
+    text: ""
+    animation: keine
+    color: gray
+    secondary-color: white
+    speed: 2

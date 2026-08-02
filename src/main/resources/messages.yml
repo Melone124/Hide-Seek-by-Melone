@@ -34,6 +34,9 @@ game:
   # Fuer alle, die mitten in einer Runde dazukommen
   joined-during-round: "<yellow>Es laeuft gerade eine Runde - du bist ab der naechsten dabei.</yellow>"
 
+  # Wer von einem Suchenden oder einem Verwaltenden zurueckgeholt wurde
+  revived: "<green>Du bist wieder im Spiel.</green>"
+
 
 # ── Rundenstart abgelehnt ──────────────────────────────────────────────────
 #
@@ -60,9 +63,39 @@ border:
 
 # ── Fortschrittsleiste ─────────────────────────────────────────────────────
 #
+#  Der grobe Balken oben am Bildschirm. Die genaue Restzeit steht in der
+#  Seitenleiste - wer hier nur den Balken ohne Text will, laesst die
+#  Eintraege einfach leer ("").
+#
 #  <zeit> = verbleibende Zeit, z.B. "2:31"
 
 bossbar:
-  hiding: "Verstecken - <zeit>"
-  seeking: "Suchen - <zeit>"
+  hiding: "Verstecken"
+  seeking: "Suchen"
   paused-suffix: "<yellow> (pausiert)</yellow>"
+
+
+# ── Seitenleiste ───────────────────────────────────────────────────────────
+#
+#  Platzhalter je Zeile:
+#    line-phase   <phase>
+#    line-time    <zeit>
+#    line-border  <status>
+#    line-role    <rolle> <anzahl>   (Name und Farbe kommen aus der config.yml)
+
+scoreboard:
+  phase-names:
+    lobby: "Lobby"
+    hiding: "Verstecken"
+    seeking: "Suchen"
+    game-over: "Beendet"
+
+  border-status:
+    idle: "<blue>steht still</blue>"
+    shrinking: "<red>schrumpft</red>"
+    paused: "<yellow>angehalten</yellow>"
+
+  line-phase: "<gray>Phase</gray>  <white><phase></white>"
+  line-time: "<gray>Zeit</gray>  <white><zeit></white>"
+  line-border: "<gray>Border</gray>  <status>"
+  line-role: "<rolle>  <white><anzahl></white>"

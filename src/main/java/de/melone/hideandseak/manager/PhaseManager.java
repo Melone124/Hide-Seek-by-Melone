@@ -225,6 +225,28 @@ public class PhaseManager {
         checkForGameEnd();
     }
 
+    /**
+     * Das Gegenstueck: Holt jemanden zurueck ins Spiel, als Versteckter.
+     *
+     * <p>Gilt gleichermassen fuer vorab bestimmte Zuschauer wie fuer im Spiel
+     * Ausgeschiedene - ein Suchender kann also auch Gnade zeigen.
+     *
+     * <p>Die Zahl der Versteckten steigt dadurch von selbst wieder an, weil sie
+     * bei jeder Anzeige frisch ermittelt und nicht mitgezaehlt wird.
+     */
+    public void revive(Player player) {
+        roles.setRole(player, RoleManager.Role.HIDER);
+        player.setGameMode(GameMode.SURVIVAL);
+        clearEffects(player);
+
+        Location target = isRoundRunning() ? config.getGameSpawn() : config.getLobbySpawn();
+        if (target != null) {
+            player.teleport(target);
+        }
+
+        messages.send(player, "game.revived");
+    }
+
     public boolean togglePause() {
         setPaused(!paused);
         return paused;
@@ -269,6 +291,10 @@ public class PhaseManager {
         hideBossBar();
 
         roles.setGlowActive(false);
+
+        // Zuschauer werden wieder Versteckte - anders als Versteckte und
+        // Suchende bleibt diese Rolle bewusst nicht bestehen.
+        roles.resetSpectators();
 
         Location lobby = config.getLobbySpawn();
         for (Player player : Bukkit.getOnlinePlayers()) {
