@@ -199,6 +199,10 @@ public class RoleManager {
         return playersWithRole(Role.SEEKER, false);
     }
 
+    public List<Player> getSpectators() {
+        return playersWithRole(Role.SPECTATOR, false);
+    }
+
     /**
      * Versteckte, die noch im Spiel sind. Ausgeschiedene und Nachzuegler sind
      * Zuschauer und zaehlen nicht mit.

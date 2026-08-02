@@ -1,5 +1,8 @@
 package de.melone.hideandseak;
 
+import de.melone.hideandseak.gui.ChatInput;
+import de.melone.hideandseak.gui.MainMenu;
+import de.melone.hideandseak.gui.MenuListener;
 import de.melone.hideandseak.listener.CombatListener;
 import de.melone.hideandseak.listener.ConnectionListener;
 import de.melone.hideandseak.listener.MovementListener;
@@ -38,6 +41,8 @@ public final class HideAndSeak extends JavaPlugin {
     private BorderEnforcer borderEnforcer;
     private BuildModeManager buildModeManager;
     private ScoreboardManager scoreboardManager;
+    private ChatInput chatInput;
+    private MainMenu mainMenu;
 
     @Override
     public void onEnable() {
@@ -65,7 +70,12 @@ public final class HideAndSeak extends JavaPlugin {
         phaseManager.addListener(scoreboardManager);
         scoreboardManager.start();
 
+        this.chatInput = new ChatInput(this);
+        this.mainMenu = new MainMenu(this, chatInput);
+
         registerListeners(
+                new MenuListener(),
+                chatInput,
                 new ConnectionListener(phaseManager, roleManager, buildModeManager),
                 new MovementListener(phaseManager, roleManager, buildModeManager),
                 new CombatListener(configManager, phaseManager, roleManager, messageManager),
@@ -129,6 +139,11 @@ public final class HideAndSeak extends JavaPlugin {
 
     public ScoreboardManager getScoreboardManager() {
         return scoreboardManager;
+    }
+
+    /** Das Einstellungsmenue. Wird in Phase 3 an /setup gehaengt. */
+    public MainMenu getMainMenu() {
+        return mainMenu;
     }
 
     private void registerListeners(Listener... listeners) {
