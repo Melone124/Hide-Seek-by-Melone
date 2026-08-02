@@ -1,7 +1,11 @@
 package de.melone.hideandseak;
 
 import de.melone.hideandseak.manager.ConfigManager;
+import de.melone.hideandseak.manager.RoleManager;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scoreboard.Scoreboard;
 
 /**
  * Haupteinstiegspunkt des Plugins.
@@ -16,12 +20,25 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class HideAndSeak extends JavaPlugin {
 
     private ConfigManager configManager;
+    private RoleManager roleManager;
 
     // Weitere Manager folgen in den naechsten Bloecken von Phase 1.
 
     @Override
     public void onEnable() {
         this.configManager = new ConfigManager(this);
+
+        // Ein gemeinsames Spielbrett fuer Teams und spaeter die Seitenleiste.
+        // Es wird hier erzeugt und hereingereicht, statt dass ein Manager es
+        // beim anderen voraussetzt - so gibt es keine verdeckte Reihenfolge.
+        Scoreboard board = Bukkit.getScoreboardManager().getNewScoreboard();
+
+        this.roleManager = new RoleManager(this, configManager, board);
+
+        // Beim Neuladen im laufenden Betrieb sind bereits Spieler online.
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            roleManager.onPlayerJoin(player);
+        }
 
         warnAboutMissingSpawns();
 
@@ -30,11 +47,18 @@ public final class HideAndSeak extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (roleManager != null) {
+            roleManager.shutdown();
+        }
         getLogger().info("HideAndSeak deaktiviert.");
     }
 
     public ConfigManager getConfigManager() {
         return configManager;
+    }
+
+    public RoleManager getRoleManager() {
+        return roleManager;
     }
 
     /**
