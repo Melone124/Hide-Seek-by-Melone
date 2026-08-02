@@ -1,5 +1,6 @@
 package de.melone.hideandseak;
 
+import de.melone.hideandseak.manager.ConfigManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
@@ -14,11 +15,15 @@ import org.bukkit.plugin.java.JavaPlugin;
  */
 public final class HideAndSeak extends JavaPlugin {
 
-    // Manager folgen in Phase 1 (Core Game Engine).
+    private ConfigManager configManager;
+
+    // Weitere Manager folgen in den naechsten Bloecken von Phase 1.
 
     @Override
     public void onEnable() {
-        saveDefaultConfig();
+        this.configManager = new ConfigManager(this);
+
+        warnAboutMissingSpawns();
 
         getLogger().info("HideAndSeak v" + getPluginMeta().getVersion() + " aktiviert.");
     }
@@ -26,5 +31,23 @@ public final class HideAndSeak extends JavaPlugin {
     @Override
     public void onDisable() {
         getLogger().info("HideAndSeak deaktiviert.");
+    }
+
+    public ConfigManager getConfigManager() {
+        return configManager;
+    }
+
+    /**
+     * Weist beim Start darauf hin, wenn die Spawns noch nicht gesetzt sind.
+     * Ohne sie laesst sich weder teleportieren noch die Weltgrenze zuordnen,
+     * da diese sich nach der Welt des jeweiligen Spawns richtet.
+     */
+    private void warnAboutMissingSpawns() {
+        if (configManager.getLobbySpawn() == null) {
+            getLogger().warning("Lobby-Spawn ist nicht gesetzt - bitte /setlobbyspawn ausfuehren.");
+        }
+        if (configManager.getGameSpawn() == null) {
+            getLogger().warning("Spielfeld-Spawn ist nicht gesetzt - bitte /setgamespawn ausfuehren.");
+        }
     }
 }

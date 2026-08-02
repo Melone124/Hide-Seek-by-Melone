@@ -49,3 +49,7 @@ val copyPluginJar by tasks.register<Copy>("copyPluginJar") {
 tasks.build {
     dependsOn(copyPluginJar)
 }
+
+tasks.withType<JavaCompile> {
+    options.compilerArgs.add("-Xlint:deprecation")
+}

@@ -1,0 +1,488 @@
+package de.melone.hideandseak.manager;
+
+import de.melone.hideandseak.HideAndSeak;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.FileConfiguration;
+
+import java.util.Locale;
+
+/**
+ * Zentraler, typisierter Zugriff auf die {@code config.yml}.
+ *
+ * <p>Alle anderen Klassen lesen und schreiben Einstellungen ausschliesslich
+ * hierueber - nirgends sonst stehen Config-Pfade im Code. Das verhindert
+ * vertippte Pfade und uneinheitliche Standardwerte.
+ *
+ * <p>Jeder Setter schreibt den Wert sofort in die Datei. In der Vorversion
+ * wurden zur Laufzeit geaenderte Werte teilweise nur im Speicher gehalten und
+ * beim naechsten Phasenwechsel oder Neustart stillschweigend verworfen.
+ */
+public class ConfigManager {
+
+    private final HideAndSeak plugin;
+
+    public ConfigManager(HideAndSeak plugin) {
+        this.plugin = plugin;
+        plugin.saveDefaultConfig();
+    }
+
+    /** Liest die Datei neu ein (fuer einen spaeteren /reload-Befehl). */
+    public void reload() {
+        plugin.reloadConfig();
+    }
+
+    // ── Spawns ──────────────────────────────────────────────────────────────
+
+    public Location getLobbySpawn() {
+        return readLocation("lobby-spawn");
+    }
+
+    public void setLobbySpawn(Location location) {
+        writeLocation("lobby-spawn", location);
+    }
+
+    public Location getGameSpawn() {
+        return readLocation("game-spawn");
+    }
+
+    public void setGameSpawn(Location location) {
+        writeLocation("game-spawn", location);
+    }
+
+    /**
+     * Welt der Lobby. Die Weltgrenze der Lobby gilt fuer genau diese Welt.
+     *
+     * @return die Welt oder {@code null}, wenn der Spawn nicht gesetzt ist
+     */
+    public World getLobbyWorld() {
+        Location spawn = getLobbySpawn();
+        return spawn == null ? null : spawn.getWorld();
+    }
+
+    /**
+     * Welt des Spielfelds. Liegt ueblicherweise - wie bei einer gebauten Map
+     * mit mehreren Bereichen - in derselben Welt wie die Lobby.
+     *
+     * @return die Welt oder {@code null}, wenn der Spawn nicht gesetzt ist
+     */
+    public World getGameWorld() {
+        Location spawn = getGameSpawn();
+        return spawn == null ? null : spawn.getWorld();
+    }
+
+    // ── Phasendauern ────────────────────────────────────────────────────────
+
+    public int getHidingDuration() {
+        return Math.max(1, cfg().getInt("phases.hiding-duration", 60));
+    }
+
+    public void setHidingDuration(int seconds) {
+        set("phases.hiding-duration", Math.max(1, seconds));
+    }
+
+    public int getSeekingDuration() {
+        return Math.max(1, cfg().getInt("phases.seeking-duration", 300));
+    }
+
+    public void setSeekingDuration(int seconds) {
+        set("phases.seeking-duration", Math.max(1, seconds));
+    }
+
+    public int getGameOverDuration() {
+        return Math.max(0, cfg().getInt("phases.game-over-duration", 15));
+    }
+
+    public void setGameOverDuration(int seconds) {
+        set("phases.game-over-duration", Math.max(0, seconds));
+    }
+
+    // ── Countdown-Anzeige ───────────────────────────────────────────────────
+
+    public boolean isCountdownEnabled() {
+        return cfg().getBoolean("countdown.enabled", true);
+    }
+
+    public void setCountdownEnabled(boolean enabled) {
+        set("countdown.enabled", enabled);
+    }
+
+    public BarColor getCountdownColorHiding() {
+        return parseEnum(BarColor.class, "countdown.color-hiding", BarColor.GREEN);
+    }
+
+    public void setCountdownColorHiding(BarColor color) {
+        set("countdown.color-hiding", color.name());
+    }
+
+    public BarColor getCountdownColorSeeking() {
+        return parseEnum(BarColor.class, "countdown.color-seeking", BarColor.RED);
+    }
+
+    public void setCountdownColorSeeking(BarColor color) {
+        set("countdown.color-seeking", color.name());
+    }
+
+    public BarStyle getCountdownStyle() {
+        return parseEnum(BarStyle.class, "countdown.style", BarStyle.SOLID);
+    }
+
+    public void setCountdownStyle(BarStyle style) {
+        set("countdown.style", style.name());
+    }
+
+    // ── Spielstart ──────────────────────────────────────────────────────────
+
+    /** Mindestzahl Versteckter; {@code 0} schaltet die Pruefung ab. */
+    public int getMinHiders() {
+        return Math.max(0, cfg().getInt("start.min-hiders", 1));
+    }
+
+    public void setMinHiders(int amount) {
+        set("start.min-hiders", Math.max(0, amount));
+    }
+
+    /** Mindestzahl Suchender; {@code 0} schaltet die Pruefung ab. */
+    public int getMinSeekers() {
+        return Math.max(0, cfg().getInt("start.min-seekers", 1));
+    }
+
+    public void setMinSeekers(int amount) {
+        set("start.min-seekers", Math.max(0, amount));
+    }
+
+    // ── Darstellung ─────────────────────────────────────────────────────────
+
+    public boolean isNametagVisibility() {
+        return cfg().getBoolean("settings.nametag-visibility", true);
+    }
+
+    public void setNametagVisibility(boolean visible) {
+        set("settings.nametag-visibility", visible);
+    }
+
+    public boolean isSeekerGlowing() {
+        return cfg().getBoolean("settings.seeker-glowing", false);
+    }
+
+    public void setSeekerGlowing(boolean glowing) {
+        set("settings.seeker-glowing", glowing);
+    }
+
+    // ── Ausruestung der Suchenden ───────────────────────────────────────────
+
+    public Material getSeekerSwordMaterial() {
+        String raw = cfg().getString("seeker-sword.material", "NETHERITE_SWORD");
+        Material material = Material.matchMaterial(raw);
+        if (material == null) {
+            plugin.getLogger().warning("Unbekanntes Material '" + raw
+                    + "' bei seeker-sword.material - benutze NETHERITE_SWORD.");
+            return Material.NETHERITE_SWORD;
+        }
+        return material;
+    }
+
+    /** Anzeigename der Waffe, fertig formatiert. */
+    public Component getSeekerSwordName() {
+        String raw = cfg().getString("seeker-sword.name", "<red><bold>Penis</bold></red>");
+        // Anzeigenamen von Items sind sonst kursiv.
+        return MiniMessage.miniMessage().deserialize(raw)
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    // ── Schutz ──────────────────────────────────────────────────────────────
+
+    public boolean isFallDamageEnabled() {
+        return cfg().getBoolean("protection.fall-damage", false);
+    }
+
+    public void setFallDamageEnabled(boolean enabled) {
+        set("protection.fall-damage", enabled);
+    }
+
+    public boolean isHungerEnabled() {
+        return cfg().getBoolean("protection.hunger", false);
+    }
+
+    public void setHungerEnabled(boolean enabled) {
+        set("protection.hunger", enabled);
+    }
+
+    public boolean isMobSpawnEnabled() {
+        return cfg().getBoolean("protection.mob-spawn", false);
+    }
+
+    public void setMobSpawnEnabled(boolean enabled) {
+        set("protection.mob-spawn", enabled);
+    }
+
+    /** Sperrt Truhen, Hebel, Rahmen und alles Weitere - ausser Tueren. */
+    public boolean isInteractProtected() {
+        return cfg().getBoolean("protection.interact", true);
+    }
+
+    public void setInteractProtected(boolean protectedInteract) {
+        set("protection.interact", protectedInteract);
+    }
+
+    /**
+     * Generelles PvP. Ist es aus, bleibt als einzige Ausnahme der Suchende mit
+     * dem ausgeteilten Schwert gegen einen Versteckten waehrend der Suchphase.
+     */
+    public boolean isPvpEnabled() {
+        return cfg().getBoolean("protection.pvp", false);
+    }
+
+    public void setPvpEnabled(boolean enabled) {
+        set("protection.pvp", enabled);
+    }
+
+    // ── Weltgrenze ──────────────────────────────────────────────────────────
+
+    public double getLobbyBorderSize() {
+        return cfg().getDouble("border.lobby-size", 200.0);
+    }
+
+    public void setLobbyBorderSize(double radius) {
+        set("border.lobby-size", radius);
+    }
+
+    public double getLobbyCenterX() {
+        return cfg().getDouble("border.lobby-center.x", 0.0);
+    }
+
+    public double getLobbyCenterZ() {
+        return cfg().getDouble("border.lobby-center.z", 0.0);
+    }
+
+    public void setLobbyCenter(double x, double z) {
+        cfg().set("border.lobby-center.x", x);
+        cfg().set("border.lobby-center.z", z);
+        save();
+    }
+
+    public double getGameBorderSize() {
+        return cfg().getDouble("border.game-size", 500.0);
+    }
+
+    public void setGameBorderSize(double radius) {
+        set("border.game-size", radius);
+    }
+
+    public double getGameCenterX() {
+        return cfg().getDouble("border.game-center.x", 0.0);
+    }
+
+    public double getGameCenterZ() {
+        return cfg().getDouble("border.game-center.z", 0.0);
+    }
+
+    public void setGameCenter(double x, double z) {
+        cfg().set("border.game-center.x", x);
+        cfg().set("border.game-center.z", z);
+        save();
+    }
+
+    public boolean isShrinkEnabled() {
+        return cfg().getBoolean("border.shrink-enabled", false);
+    }
+
+    public void setShrinkEnabled(boolean enabled) {
+        set("border.shrink-enabled", enabled);
+    }
+
+    /** Ab wie viel Prozent der abgelaufenen Suchzeit geschrumpft wird. */
+    public int getShrinkStartPercent() {
+        return clamp(cfg().getInt("border.shrink-start-percent", 50), 0, 100);
+    }
+
+    public void setShrinkStartPercent(int percent) {
+        set("border.shrink-start-percent", clamp(percent, 0, 100));
+    }
+
+    public double getShrinkTargetSize() {
+        return Math.max(1.0, cfg().getDouble("border.shrink-target-size", 100.0));
+    }
+
+    public void setShrinkTargetSize(double radius) {
+        set("border.shrink-target-size", Math.max(1.0, radius));
+    }
+
+    public int getOutsideWarnSeconds() {
+        return Math.max(0, cfg().getInt("border.outside-warn-seconds", 10));
+    }
+
+    public void setOutsideWarnSeconds(int seconds) {
+        set("border.outside-warn-seconds", Math.max(0, seconds));
+    }
+
+    public int getOutsideEliminateSeconds() {
+        return Math.max(1, cfg().getInt("border.outside-eliminate-seconds", 15));
+    }
+
+    public void setOutsideEliminateSeconds(int seconds) {
+        set("border.outside-eliminate-seconds", Math.max(1, seconds));
+    }
+
+    // ── Scoreboard ──────────────────────────────────────────────────────────
+
+    public boolean isUseCustomName() {
+        return cfg().getBoolean("scoreboard.use-custom-name", false);
+    }
+
+    public void setUseCustomName(boolean use) {
+        set("scoreboard.use-custom-name", use);
+    }
+
+    public String getCustomName() {
+        return cfg().getString("scoreboard.custom-name", "Hide&Seek");
+    }
+
+    public void setCustomName(String name) {
+        set("scoreboard.custom-name", name);
+    }
+
+    public NamedTextColor getNameColor() {
+        return parseColor("scoreboard.name-color", NamedTextColor.GOLD);
+    }
+
+    public void setNameColor(NamedTextColor color) {
+        set("scoreboard.name-color", colorName(color));
+    }
+
+    public boolean isGradient() {
+        return cfg().getBoolean("scoreboard.gradient", false);
+    }
+
+    public void setGradient(boolean gradient) {
+        set("scoreboard.gradient", gradient);
+    }
+
+    public boolean isShowSponsor() {
+        return cfg().getBoolean("scoreboard.show-sponsor", false);
+    }
+
+    public void setShowSponsor(boolean show) {
+        set("scoreboard.show-sponsor", show);
+    }
+
+    public String getSponsorText() {
+        return cfg().getString("scoreboard.sponsor-text", "");
+    }
+
+    public void setSponsorText(String text) {
+        set("scoreboard.sponsor-text", text);
+    }
+
+    public NamedTextColor getSponsorColor() {
+        return parseColor("scoreboard.sponsor-color", NamedTextColor.GRAY);
+    }
+
+    public void setSponsorColor(NamedTextColor color) {
+        set("scoreboard.sponsor-color", colorName(color));
+    }
+
+    // ── Hilfsmittel ─────────────────────────────────────────────────────────
+
+    private FileConfiguration cfg() {
+        return plugin.getConfig();
+    }
+
+    private void set(String path, Object value) {
+        cfg().set(path, value);
+        save();
+    }
+
+    private void save() {
+        plugin.saveConfig();
+    }
+
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
+    }
+
+    private Location readLocation(String path) {
+        ConfigurationSection section = cfg().getConfigurationSection(path);
+        if (section == null) {
+            return null;
+        }
+
+        String worldName = section.getString("world");
+        if (worldName == null) {
+            return null;
+        }
+
+        World world = Bukkit.getWorld(worldName);
+        if (world == null) {
+            plugin.getLogger().warning("Welt '" + worldName + "' aus " + path
+                    + " existiert nicht - der Punkt wird ignoriert.");
+            return null;
+        }
+
+        return new Location(
+                world,
+                section.getDouble("x"),
+                section.getDouble("y"),
+                section.getDouble("z"),
+                (float) section.getDouble("yaw"),
+                (float) section.getDouble("pitch"));
+    }
+
+    private void writeLocation(String path, Location location) {
+        cfg().set(path + ".world", location.getWorld().getName());
+        cfg().set(path + ".x", location.getX());
+        cfg().set(path + ".y", location.getY());
+        cfg().set(path + ".z", location.getZ());
+        cfg().set(path + ".yaw", (double) location.getYaw());
+        cfg().set(path + ".pitch", (double) location.getPitch());
+        save();
+    }
+
+    /**
+     * Liest eine der 16 benannten Minecraft-Farben. Gross- und Kleinschreibung
+     * spielt keine Rolle.
+     */
+    private NamedTextColor parseColor(String path, NamedTextColor fallback) {
+        String raw = cfg().getString(path);
+        if (raw == null || raw.isBlank()) {
+            return fallback;
+        }
+        NamedTextColor color = NamedTextColor.NAMES.value(raw.trim().toLowerCase(Locale.ROOT));
+        if (color == null) {
+            plugin.getLogger().warning("Unbekannte Farbe '" + raw + "' bei " + path
+                    + " - benutze " + colorName(fallback) + ".");
+            return fallback;
+        }
+        return color;
+    }
+
+    /** Der Name einer Farbe, wie er in der Config steht (z.B. {@code gold}). */
+    private static String colorName(NamedTextColor color) {
+        String name = NamedTextColor.NAMES.key(color);
+        return name == null ? "gold" : name;
+    }
+
+    /** Liest einen Enum-Wert und faellt bei Unsinn auf den Standard zurueck. */
+    private <T extends Enum<T>> T parseEnum(Class<T> type, String path, T fallback) {
+        String raw = cfg().getString(path);
+        if (raw == null || raw.isBlank()) {
+            return fallback;
+        }
+        try {
+            return Enum.valueOf(type, raw.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ex) {
+            plugin.getLogger().warning("Ungueltiger Wert '" + raw + "' bei " + path
+                    + " - benutze " + fallback.name() + ".");
+            return fallback;
+        }
+    }
+}

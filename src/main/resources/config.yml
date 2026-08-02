@@ -1,5 +1,174 @@
-# HideAndSeak - Konfiguration
+# ═══════════════════════════════════════════════════════════════════════════
+#  HideAndSeak - Konfiguration
 #
-# Die eigentlichen Spiel-Einstellungen (Phasen-Dauern, Spawns, Border, Schutz)
-# kommen in Phase 1 dazu. Diese Datei existiert bereits, damit der Config-Pfad
-# von Anfang an steht.
+#  Alle Werte lassen sich auch im Spiel ueber /setup oder die jeweiligen
+#  Befehle aendern. Aenderungen von dort werden hier gespeichert.
+# ═══════════════════════════════════════════════════════════════════════════
+
+
+# ── Spawns ─────────────────────────────────────────────────────────────────
+#
+#  Lobby und Spielfeld liegen ueblicherweise in derselben Welt - eine gebaute
+#  Map mit verschiedenen Bereichen. Die Weltgrenze richtet sich automatisch
+#  nach der Welt des jeweiligen Spawns, ein eigener Welt-Eintrag entfaellt.
+#
+#  Bequemer per Befehl setzen: /setlobbyspawn bzw. /setgamespawn
+
+lobby-spawn:
+  world: world
+  x: 0.5
+  y: 64.0
+  z: 0.5
+  yaw: 0.0
+  pitch: 0.0
+
+game-spawn:
+  world: world
+  x: 0.5
+  y: 64.0
+  z: 0.5
+  yaw: 0.0
+  pitch: 0.0
+
+
+# ── Phasendauern ───────────────────────────────────────────────────────────
+#
+#  Angaben in Sekunden.
+
+phases:
+  # Zeit zum Verstecken. Suchende sind so lange geblendet und bewegungsunfaehig.
+  hiding-duration: 60
+
+  # Zeit zum Suchen. Danach endet die Runde automatisch.
+  seeking-duration: 300
+
+  # Wartezeit nach dem Rundenende, bis es automatisch zurueck in die Lobby geht.
+  game-over-duration: 15
+
+
+# ── Countdown-Anzeige ──────────────────────────────────────────────────────
+#
+#  Fortschrittsleiste am oberen Bildschirmrand, laeuft ueber die gesamte Phase.
+#
+#  Farben: BLUE, GREEN, PINK, PURPLE, RED, WHITE, YELLOW
+#  Stile:  SOLID, SEGMENTED_6, SEGMENTED_10, SEGMENTED_12, SEGMENTED_20
+
+countdown:
+  enabled: true
+  color-hiding: GREEN
+  color-seeking: RED
+  style: SOLID
+
+
+# ── Spielstart ─────────────────────────────────────────────────────────────
+#
+#  Mindestbesetzung, die /start voraussetzt. Wird sie unterschritten, bricht
+#  der Start mit einer Meldung ab, statt stillschweigend nichts zu tun.
+#
+#  0 schaltet die jeweilige Pruefung ab - praktisch, um alleine zu testen,
+#  etwa ob die Weltgrenze richtig schrumpft.
+
+start:
+  min-hiders: 1
+  min-seekers: 1
+
+
+# ── Darstellung ────────────────────────────────────────────────────────────
+
+settings:
+  # Namensschilder der Versteckten fuer andere sichtbar?
+  nametag-visibility: true
+
+  # Suchende durch Waende leuchten lassen - hilfreich fuer Zuschauer und Streams.
+  seeker-glowing: false
+
+
+# ── Ausruestung der Suchenden ──────────────────────────────────────────────
+#
+#  Diese Waffe ist die einzige Moeglichkeit, jemanden auszuschalten (siehe
+#  protection.pvp). Sie wird beim Austeilen markiert - eine selbst gecraftete
+#  Waffe desselben Typs funktioniert also nicht.
+#
+#  Der Name nutzt das MiniMessage-Format, z.B. <red>, <bold>, <gradient:red:blue>.
+
+seeker-sword:
+  material: NETHERITE_SWORD
+  name: "<red><bold>Penis</bold></red>"
+
+
+# ── Schutz ─────────────────────────────────────────────────────────────────
+
+protection:
+  # Fallschaden zulassen?
+  fall-damage: false
+
+  # Hunger zulassen?
+  hunger: false
+
+  # Natuerliches Spawnen von Monstern zulassen?
+  mob-spawn: false
+
+  # Schuetzt die Map vor Veraenderung: Truhen, Oefen, Hebel, Knoepfe,
+  # Item-Rahmen, Ruestungsstaender und alles Weitere sind gesperrt.
+  # Ausgenommen bleiben Tueren, Falltueren und Zauntore, damit man sich
+  # ueberall bewegen kann.
+  # Der Baumodus (/build) hebt den Schutz fuer berechtigte Spieler auf.
+  interact: true
+
+  # Generelles PvP. Bleibt dies aus, ist die einzige Ausnahme der Suchende
+  # mit dem ausgeteilten Schwert gegen einen Versteckten waehrend der
+  # Suchphase - jeder andere Angriff wird unterbunden.
+  pvp: false
+
+
+# ── Weltgrenze ─────────────────────────────────────────────────────────────
+#
+#  Radius = Abstand vom Mittelpunkt zum Rand. 200 entspricht also 400x400 Bloecken.
+#  Mittelpunkt bequem setzen: in der Mitte stehen und /lobbycenter bzw. /gamecenter
+
+border:
+  lobby-size: 200.0
+  lobby-center:
+    x: 0.0
+    z: 0.0
+
+  game-size: 500.0
+  game-center:
+    x: 0.0
+    z: 0.0
+
+  # Laesst die Grenze waehrend der Suchphase schrumpfen.
+  shrink-enabled: false
+
+  # Ab wie viel Prozent der abgelaufenen Suchzeit das Schrumpfen beginnt.
+  shrink-start-percent: 50
+
+  # Radius, auf den geschrumpft wird.
+  shrink-target-size: 100.0
+
+  # Nach wie vielen Sekunden ausserhalb der Grenze gewarnt wird ...
+  outside-warn-seconds: 10
+
+  # ... und nach wie vielen jemand ausscheidet.
+  outside-eliminate-seconds: 15
+
+
+# ── Scoreboard ─────────────────────────────────────────────────────────────
+#
+#  Farben: black, dark_blue, dark_green, dark_aqua, dark_red, dark_purple,
+#          gold, gray, dark_gray, blue, green, aqua, red, light_purple,
+#          yellow, white
+
+scoreboard:
+  # Eigenen Titel statt des Standardtitels verwenden?
+  use-custom-name: false
+  custom-name: "Hide&Seek"
+  name-color: gold
+
+  # Titel als Regenbogen-Farbverlauf darstellen (uebersteuert name-color).
+  gradient: false
+
+  # Zusaetzliche Zeile fuer Sponsoren - gedacht fuer Events und Streams.
+  show-sponsor: false
+  sponsor-text: ""
+  sponsor-color: gray
