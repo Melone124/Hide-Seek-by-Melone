@@ -12,6 +12,9 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Der Ablauf einer Runde.
  *
@@ -31,6 +34,19 @@ public class PhaseManager {
         HIDING,
         SEEKING,
         GAME_OVER
+    }
+
+    /**
+     * Wer auf den Rundenverlauf reagieren muss, haengt sich hier an - etwa die
+     * Weltgrenze oder die Anzeigetafel. So bleibt der Ablauf frei von deren
+     * Einzelheiten, und spaeter kann der Mod auf demselben Weg mithoeren.
+     */
+    public interface PhaseListener {
+
+        void onPhaseChanged(Phase previous, Phase current);
+
+        default void onPauseChanged(boolean paused) {
+        }
     }
 
     /** Warum ein Rundenstart nicht geklappt hat. */
@@ -74,6 +90,7 @@ public class PhaseManager {
     private final HideAndSeak plugin;
     private final ConfigManager config;
     private final RoleManager roles;
+    private final List<PhaseListener> listeners = new ArrayList<>();
 
     private Phase phase = Phase.LOBBY;
     private int remainingSeconds;
@@ -86,6 +103,10 @@ public class PhaseManager {
         this.plugin = plugin;
         this.config = config;
         this.roles = roles;
+    }
+
+    public void addListener(PhaseListener listener) {
+        listeners.add(listener);
     }
 
     // ── Zustand ─────────────────────────────────────────────────────────────
@@ -166,6 +187,27 @@ public class PhaseManager {
     public void setPaused(boolean paused) {
         this.paused = paused;
         updateBossBar();
+
+        for (PhaseListener listener : listeners) {
+            listener.onPauseChanged(paused);
+        }
+    }
+
+    /**
+     * Der einzige Weg, jemanden aus der Runde zu nehmen - ob durch einen
+     * Treffer oder ausserhalb der Weltgrenze.
+     *
+     * <p>Bewusst zentral: In der Vorversion gab es zwei getrennte Wege, die
+     * sich unterschiedlich verhielten, weshalb die Platzierung je nach
+     * Ausscheidegrund unterschiedlich berechnet wurde.
+     */
+    public void eliminate(Player player) {
+        player.setGameMode(GameMode.SPECTATOR);
+        player.setGlowing(false);
+
+        // Die Auswertung der Platzierung kommt in Phase 4 dazu.
+
+        checkForGameEnd();
     }
 
     public boolean togglePause() {
@@ -192,7 +234,12 @@ public class PhaseManager {
     // ── Phasenwechsel ───────────────────────────────────────────────────────
 
     private void transitionTo(Phase target) {
+        Phase previous = this.phase;
         this.phase = target;
+
+        for (PhaseListener listener : listeners) {
+            listener.onPhaseChanged(previous, target);
+        }
 
         switch (target) {
             case LOBBY -> enterLobby();

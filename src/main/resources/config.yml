@@ -158,14 +158,32 @@ border:
     x: 0.0
     z: 0.0
 
-  # Laesst die Grenze waehrend der Suchphase schrumpfen.
-  shrink-enabled: false
+  # Schrittweises Schrumpfen waehrend der Suchphase.
+  #
+  # Beispiel mit den Standardwerten und Radius 500:
+  #   alle 5 Minuten wird die Grenze um 25 Bloecke kleiner
+  #   (5 % von 500), und zieht sich dabei ueber 30 Sekunden weich
+  #   zusammen: 500 -> 475 -> 450 -> 425 ...
+  shrink:
+    enabled: false
 
-  # Ab wie viel Prozent der abgelaufenen Suchzeit das Schrumpfen beginnt.
-  shrink-start-percent: 50
+    # Abstand zwischen zwei Verkleinerungen, in Sekunden.
+    interval: 300
 
-  # Radius, auf den geschrumpft wird.
-  shrink-target-size: 100.0
+    # Wie viel Prozent des urspruenglichen Radius pro Schritt abgezogen
+    # werden. Die Schritte sind dadurch immer gleich gross.
+    amount-percent: 5
+
+    # Wie lange sich ein einzelner Schritt zusammenzieht, in Sekunden.
+    # Sorgt dafuer, dass die Wand sichtbar naeherkommt statt zu springen.
+    step-duration: 30
+
+    # Nach wie vielen Sekunden das Schrumpfen ganz aufhoert.
+    # 0 bedeutet: bis zum Ende der Suchphase.
+    total-duration: 0
+
+    # Diese Groesse wird nie unterschritten.
+    minimum-size: 50.0
 
   # Nach wie vielen Sekunden ausserhalb der Grenze gewarnt wird ...
   outside-warn-seconds: 10

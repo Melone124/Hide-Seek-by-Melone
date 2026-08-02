@@ -1,5 +1,7 @@
 package de.melone.hideandseak;
 
+import de.melone.hideandseak.manager.BorderEnforcer;
+import de.melone.hideandseak.manager.BorderManager;
 import de.melone.hideandseak.manager.ConfigManager;
 import de.melone.hideandseak.manager.PhaseManager;
 import de.melone.hideandseak.manager.RoleManager;
@@ -23,6 +25,8 @@ public final class HideAndSeak extends JavaPlugin {
     private ConfigManager configManager;
     private RoleManager roleManager;
     private PhaseManager phaseManager;
+    private BorderManager borderManager;
+    private BorderEnforcer borderEnforcer;
 
     // Weitere Manager folgen in den naechsten Bloecken von Phase 1.
 
@@ -38,10 +42,18 @@ public final class HideAndSeak extends JavaPlugin {
         this.roleManager = new RoleManager(this, configManager, board);
         this.phaseManager = new PhaseManager(this, configManager, roleManager);
 
+        this.borderManager = new BorderManager(this, configManager);
+        phaseManager.addListener(borderManager);
+
+        this.borderEnforcer = new BorderEnforcer(this, configManager, phaseManager);
+        borderEnforcer.start();
+
         // Beim Neuladen im laufenden Betrieb sind bereits Spieler online.
         for (Player player : Bukkit.getOnlinePlayers()) {
             roleManager.onPlayerJoin(player);
         }
+
+        borderManager.applyLobbyBorder();
 
         warnAboutMissingSpawns();
 
@@ -50,6 +62,12 @@ public final class HideAndSeak extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (borderEnforcer != null) {
+            borderEnforcer.stop();
+        }
+        if (borderManager != null) {
+            borderManager.shutdown();
+        }
         if (phaseManager != null) {
             phaseManager.shutdown();
         }
@@ -69,6 +87,10 @@ public final class HideAndSeak extends JavaPlugin {
 
     public PhaseManager getPhaseManager() {
         return phaseManager;
+    }
+
+    public BorderManager getBorderManager() {
+        return borderManager;
     }
 
     /**

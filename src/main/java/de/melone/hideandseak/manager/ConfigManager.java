@@ -326,28 +326,56 @@ public class ConfigManager {
     }
 
     public boolean isShrinkEnabled() {
-        return cfg().getBoolean("border.shrink-enabled", false);
+        return cfg().getBoolean("border.shrink.enabled", false);
     }
 
     public void setShrinkEnabled(boolean enabled) {
-        set("border.shrink-enabled", enabled);
+        set("border.shrink.enabled", enabled);
     }
 
-    /** Ab wie viel Prozent der abgelaufenen Suchzeit geschrumpft wird. */
-    public int getShrinkStartPercent() {
-        return clamp(cfg().getInt("border.shrink-start-percent", 50), 0, 100);
+    /** Abstand zwischen zwei Verkleinerungen, in Sekunden. */
+    public int getShrinkInterval() {
+        return Math.max(1, cfg().getInt("border.shrink.interval", 300));
     }
 
-    public void setShrinkStartPercent(int percent) {
-        set("border.shrink-start-percent", clamp(percent, 0, 100));
+    public void setShrinkInterval(int seconds) {
+        set("border.shrink.interval", Math.max(1, seconds));
     }
 
-    public double getShrinkTargetSize() {
-        return Math.max(1.0, cfg().getDouble("border.shrink-target-size", 100.0));
+    /** Wie viel Prozent des urspruenglichen Radius pro Schritt abgezogen werden. */
+    public int getShrinkAmountPercent() {
+        return clamp(cfg().getInt("border.shrink.amount-percent", 5), 1, 100);
     }
 
-    public void setShrinkTargetSize(double radius) {
-        set("border.shrink-target-size", Math.max(1.0, radius));
+    public void setShrinkAmountPercent(int percent) {
+        set("border.shrink.amount-percent", clamp(percent, 1, 100));
+    }
+
+    /** Wie lange sich ein einzelner Schritt zusammenzieht, in Sekunden. */
+    public int getShrinkStepDuration() {
+        return Math.max(0, cfg().getInt("border.shrink.step-duration", 30));
+    }
+
+    public void setShrinkStepDuration(int seconds) {
+        set("border.shrink.step-duration", Math.max(0, seconds));
+    }
+
+    /** Gesamtdauer des Schrumpfens; {@code 0} bedeutet bis zum Phasenende. */
+    public int getShrinkTotalDuration() {
+        return Math.max(0, cfg().getInt("border.shrink.total-duration", 0));
+    }
+
+    public void setShrinkTotalDuration(int seconds) {
+        set("border.shrink.total-duration", Math.max(0, seconds));
+    }
+
+    /** Groesse, die nie unterschritten wird. */
+    public double getShrinkMinimumSize() {
+        return Math.max(1.0, cfg().getDouble("border.shrink.minimum-size", 50.0));
+    }
+
+    public void setShrinkMinimumSize(double radius) {
+        set("border.shrink.minimum-size", Math.max(1.0, radius));
     }
 
     public int getOutsideWarnSeconds() {
