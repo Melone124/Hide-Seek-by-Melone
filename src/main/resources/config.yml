@@ -50,14 +50,14 @@ phases:
 #
 #  Fortschrittsleiste am oberen Bildschirmrand, laeuft ueber die gesamte Phase.
 #
-#  Farben: BLUE, GREEN, PINK, PURPLE, RED, WHITE, YELLOW
-#  Stile:  SOLID, SEGMENTED_6, SEGMENTED_10, SEGMENTED_12, SEGMENTED_20
+#  Farben: blue, green, pink, purple, red, white, yellow
+#  Stile:  progress, notched_6, notched_10, notched_12, notched_20
 
 countdown:
   enabled: true
-  color-hiding: GREEN
-  color-seeking: RED
-  style: SOLID
+  color-hiding: green
+  color-seeking: red
+  style: progress
 
 
 # ── Spielstart ─────────────────────────────────────────────────────────────
@@ -71,6 +71,27 @@ countdown:
 start:
   min-hiders: 1
   min-seekers: 1
+
+
+# ── Rollen ─────────────────────────────────────────────────────────────────
+#
+#  Es gibt genau zwei Rollen. Wer nichts zugewiesen bekommt, ist Versteckter -
+#  Suchende werden bewusst ernannt, per Befehl, Menue oder Auslosung.
+#
+#  Name und Farbe sind frei waehlbar. Die Farbe faerbt zugleich den Namen und
+#  das Leuchten, das haengt in Minecraft zusammen.
+#
+#  Farben: black, dark_blue, dark_green, dark_aqua, dark_red, dark_purple,
+#          gold, gray, dark_gray, blue, green, aqua, red, light_purple,
+#          yellow, white
+
+roles:
+  hider:
+    name: "Hider"
+    color: gray
+  seeker:
+    name: "Seeker"
+    color: red
 
 
 # ── Darstellung ────────────────────────────────────────────────────────────

@@ -1,6 +1,7 @@
 package de.melone.hideandseak.manager;
 
 import de.melone.hideandseak.HideAndSeak;
+import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -9,8 +10,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.boss.BarColor;
-import org.bukkit.boss.BarStyle;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 
@@ -116,28 +115,62 @@ public class ConfigManager {
         set("countdown.enabled", enabled);
     }
 
-    public BarColor getCountdownColorHiding() {
-        return parseEnum(BarColor.class, "countdown.color-hiding", BarColor.GREEN);
+    public BossBar.Color getCountdownColorHiding() {
+        return parseEnum(BossBar.Color.class, "countdown.color-hiding", BossBar.Color.GREEN);
     }
 
-    public void setCountdownColorHiding(BarColor color) {
-        set("countdown.color-hiding", color.name());
+    public void setCountdownColorHiding(BossBar.Color color) {
+        set("countdown.color-hiding", color.name().toLowerCase(Locale.ROOT));
     }
 
-    public BarColor getCountdownColorSeeking() {
-        return parseEnum(BarColor.class, "countdown.color-seeking", BarColor.RED);
+    public BossBar.Color getCountdownColorSeeking() {
+        return parseEnum(BossBar.Color.class, "countdown.color-seeking", BossBar.Color.RED);
     }
 
-    public void setCountdownColorSeeking(BarColor color) {
-        set("countdown.color-seeking", color.name());
+    public void setCountdownColorSeeking(BossBar.Color color) {
+        set("countdown.color-seeking", color.name().toLowerCase(Locale.ROOT));
     }
 
-    public BarStyle getCountdownStyle() {
-        return parseEnum(BarStyle.class, "countdown.style", BarStyle.SOLID);
+    public BossBar.Overlay getCountdownStyle() {
+        return parseEnum(BossBar.Overlay.class, "countdown.style", BossBar.Overlay.PROGRESS);
     }
 
-    public void setCountdownStyle(BarStyle style) {
-        set("countdown.style", style.name());
+    public void setCountdownStyle(BossBar.Overlay overlay) {
+        set("countdown.style", overlay.name().toLowerCase(Locale.ROOT));
+    }
+
+    // ── Rollen ──────────────────────────────────────────────────────────────
+
+    public String getHiderName() {
+        return cfg().getString("roles.hider.name", "Hider");
+    }
+
+    public void setHiderName(String name) {
+        set("roles.hider.name", name);
+    }
+
+    public NamedTextColor getHiderColor() {
+        return parseColor("roles.hider.color", NamedTextColor.GRAY);
+    }
+
+    public void setHiderColor(NamedTextColor color) {
+        set("roles.hider.color", colorName(color));
+    }
+
+    public String getSeekerName() {
+        return cfg().getString("roles.seeker.name", "Seeker");
+    }
+
+    public void setSeekerName(String name) {
+        set("roles.seeker.name", name);
+    }
+
+    public NamedTextColor getSeekerColor() {
+        return parseColor("roles.seeker.color", NamedTextColor.RED);
+    }
+
+    public void setSeekerColor(NamedTextColor color) {
+        set("roles.seeker.color", colorName(color));
     }
 
     // ── Spielstart ──────────────────────────────────────────────────────────

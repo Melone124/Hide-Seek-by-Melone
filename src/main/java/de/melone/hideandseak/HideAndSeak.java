@@ -1,6 +1,7 @@
 package de.melone.hideandseak;
 
 import de.melone.hideandseak.manager.ConfigManager;
+import de.melone.hideandseak.manager.PhaseManager;
 import de.melone.hideandseak.manager.RoleManager;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -21,6 +22,7 @@ public final class HideAndSeak extends JavaPlugin {
 
     private ConfigManager configManager;
     private RoleManager roleManager;
+    private PhaseManager phaseManager;
 
     // Weitere Manager folgen in den naechsten Bloecken von Phase 1.
 
@@ -34,6 +36,7 @@ public final class HideAndSeak extends JavaPlugin {
         Scoreboard board = Bukkit.getScoreboardManager().getNewScoreboard();
 
         this.roleManager = new RoleManager(this, configManager, board);
+        this.phaseManager = new PhaseManager(this, configManager, roleManager);
 
         // Beim Neuladen im laufenden Betrieb sind bereits Spieler online.
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -47,6 +50,9 @@ public final class HideAndSeak extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (phaseManager != null) {
+            phaseManager.shutdown();
+        }
         if (roleManager != null) {
             roleManager.shutdown();
         }
@@ -59,6 +65,10 @@ public final class HideAndSeak extends JavaPlugin {
 
     public RoleManager getRoleManager() {
         return roleManager;
+    }
+
+    public PhaseManager getPhaseManager() {
+        return phaseManager;
     }
 
     /**

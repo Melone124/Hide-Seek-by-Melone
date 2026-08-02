@@ -1,6 +1,7 @@
 package de.melone.hideandseak.manager;
 
 import de.melone.hideandseak.HideAndSeak;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -13,30 +14,33 @@ import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
  * Verwaltet, wer versteckt und wer sucht.
  *
- * <p>Die Zuteilung erfolgt bewusst von Hand und wird nur im Speicher gehalten -
- * Runden sind kurzlebig, ein Serverneustart mittendrin ist ohnehin ein Abbruch.
+ * <p>Es gibt genau zwei Rollen, und <b>Versteckter ist der Standard</b>: Wer
+ * nichts zugewiesen bekommt, versteckt sich. Gespeichert werden deshalb nur die
+ * Suchenden - alle anderen ergeben sich von selbst, auch Spieler, die noch nie
+ * auf dem Server waren.
+ *
+ * <p>Die Zuteilung bleibt ueber Runden hinweg bestehen. Zurueckgesetzt wird sie
+ * nur bewusst ueber {@link #resetRoles()}.
  *
  * <p>Faerbung, Namensschilder und Leuchten laufen ueber zwei Bukkit-Teams. Das
  * Spielbrett wird von aussen hereingereicht, damit es keine Rolle spielt, in
- * welcher Reihenfolge die Manager erzeugt werden. In der Vorversion war genau
- * das eine Stolperfalle: Der RoleManager setzte voraus, dass der
- * ScoreboardManager vorher lief.
+ * welcher Reihenfolge die Manager erzeugt werden.
  */
 public class RoleManager {
 
-    /** Rolle eines Spielers. Jeder hat genau eine. */
+    /** Rolle eines Spielers. Jeder hat genau eine, Versteckter ist der Standard. */
     public enum Role {
         HIDER,
-        SEEKER,
-        NONE
+        SEEKER
     }
 
     private static final String TEAM_HIDER = "hs_hider";
@@ -48,7 +52,9 @@ public class RoleManager {
     /** Kennzeichnet die ausgeteilte Waffe, damit eine nachgebaute nicht zaehlt. */
     private final NamespacedKey swordKey;
 
-    private final Map<UUID, Role> roles = new HashMap<>();
+    /** Nur die Suchenden werden gefuehrt - alle uebrigen sind Versteckte. */
+    private final Set<UUID> seekers = new HashSet<>();
+
     private final Team hiderTeam;
     private final Team seekerTeam;
 
@@ -60,8 +66,8 @@ public class RoleManager {
         this.board = board;
         this.swordKey = new NamespacedKey(plugin, "seeker_sword");
 
-        this.hiderTeam = createTeam(TEAM_HIDER, NamedTextColor.GRAY);
-        this.seekerTeam = createTeam(TEAM_SEEKER, NamedTextColor.RED);
+        this.hiderTeam = createTeam(TEAM_HIDER);
+        this.seekerTeam = createTeam(TEAM_SEEKER);
 
         applySettings();
     }
@@ -69,67 +75,80 @@ public class RoleManager {
     // ── Zuteilung ───────────────────────────────────────────────────────────
 
     public Role getRole(Player player) {
-        return roles.getOrDefault(player.getUniqueId(), Role.NONE);
+        return seekers.contains(player.getUniqueId()) ? Role.SEEKER : Role.HIDER;
     }
 
     public boolean isHider(Player player) {
-        return getRole(player) == Role.HIDER;
+        return !isSeeker(player);
     }
 
     public boolean isSeeker(Player player) {
-        return getRole(player) == Role.SEEKER;
+        return seekers.contains(player.getUniqueId());
     }
 
-    /**
-     * Weist eine Rolle zu. Eine vorherige Rolle wird dabei ersetzt, niemand hat
-     * also je zwei.
-     */
+    /** Ernennt jemanden zum Suchenden und teilt die Waffe aus. */
+    public void makeSeeker(Player player) {
+        seekers.add(player.getUniqueId());
+        applyTeam(player);
+        giveSeekerSword(player);
+        updateGlow(player);
+    }
+
+    /** Macht jemanden wieder zum Versteckten und nimmt die Waffe ab. */
+    public void makeHider(Player player) {
+        seekers.remove(player.getUniqueId());
+        applyTeam(player);
+        removeSeekerSword(player);
+        player.setGlowing(false);
+    }
+
     public void setRole(Player player, Role role) {
-        clearVisuals(player);
-
-        if (role == Role.NONE) {
-            roles.remove(player.getUniqueId());
-            return;
-        }
-
-        roles.put(player.getUniqueId(), role);
-
-        if (role == Role.HIDER) {
-            hiderTeam.addEntry(player.getName());
+        if (role == Role.SEEKER) {
+            makeSeeker(player);
         } else {
-            seekerTeam.addEntry(player.getName());
-            giveSeekerSword(player);
-            updateGlow(player);
+            makeHider(player);
         }
-    }
-
-    public void removeRole(Player player) {
-        setRole(player, Role.NONE);
     }
 
     /**
-     * Nimmt allen ihre Rolle. Wird beim Rundenende und beim Abbruch aufgerufen -
-     * in der Vorversion gab es diese Methode zwar, sie wurde aber nirgends
-     * benutzt, sodass Rollen ueber beliebig viele Runden hinweg bestehen blieben.
+     * Losst {@code count} Suchende aus allen Spielern auf dem Server aus. Alle
+     * uebrigen werden Versteckte.
+     *
+     * @return die neu ausgelosten Suchenden
      */
-    public void clearAll() {
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            player.setGlowing(false);
-            removeSeekerSword(player);
+    public List<Player> assignRandomSeekers(int count) {
+        List<Player> pool = new ArrayList<>(Bukkit.getOnlinePlayers());
+        Collections.shuffle(pool);
+
+        int amount = Math.max(0, Math.min(count, pool.size()));
+        List<Player> chosen = new ArrayList<>(pool.subList(0, amount));
+
+        for (Player player : pool) {
+            if (chosen.contains(player)) {
+                makeSeeker(player);
+            } else {
+                makeHider(player);
+            }
         }
-
-        // Auch Eintraege von Spielern loesen, die gerade offline sind - sonst
-        // blieben sie im Team haengen und faerbten den Namen bei Rueckkehr weiter.
-        clearEntries(hiderTeam);
-        clearEntries(seekerTeam);
-
-        roles.clear();
+        return chosen;
     }
 
-    private void clearEntries(Team team) {
-        for (String entry : new ArrayList<>(team.getEntries())) {
-            team.removeEntry(entry);
+    /**
+     * Macht alle wieder zu Versteckten. Passiert bewusst nur auf Zuruf - die
+     * Aufstellung bleibt sonst ueber Runden hinweg erhalten.
+     */
+    public void resetRoles() {
+        seekers.clear();
+
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            removeSeekerSword(player);
+            player.setGlowing(false);
+            applyTeam(player);
         }
+
+        // Eintraege von Spielern loesen, die gerade offline sind - sonst blieben
+        // sie im Team haengen und faerbten den Namen bei Rueckkehr weiter.
+        clearOfflineEntries(seekerTeam);
     }
 
     // ── Abfragen ────────────────────────────────────────────────────────────
@@ -143,8 +162,8 @@ public class RoleManager {
     }
 
     /**
-     * Versteckte, die noch im Spiel sind. Ausgeschiedene sind Zuschauer und
-     * zaehlen nicht mit.
+     * Versteckte, die noch im Spiel sind. Ausgeschiedene und Nachzuegler sind
+     * Zuschauer und zaehlen nicht mit.
      */
     public List<Player> getLivingHiders() {
         return playersWithRole(Role.HIDER, true);
@@ -179,6 +198,22 @@ public class RoleManager {
             result.add(player);
         }
         return result;
+    }
+
+    // ── Anzeige der Rollen ──────────────────────────────────────────────────
+
+    /** Name der Rolle, wie er konfiguriert ist. */
+    public String getRoleName(Role role) {
+        return role == Role.SEEKER ? config.getSeekerName() : config.getHiderName();
+    }
+
+    public NamedTextColor getRoleColor(Role role) {
+        return role == Role.SEEKER ? config.getSeekerColor() : config.getHiderColor();
+    }
+
+    /** Der Rollenname, fertig eingefaerbt. */
+    public Component getRoleDisplay(Role role) {
+        return Component.text(getRoleName(role), getRoleColor(role));
     }
 
     // ── Waffe der Suchenden ─────────────────────────────────────────────────
@@ -223,7 +258,7 @@ public class RoleManager {
         return false;
     }
 
-    /** Entfernt die ausgeteilte Waffe wieder, etwa beim Rundenende. */
+    /** Entfernt die ausgeteilte Waffe wieder. */
     public void removeSeekerSword(Player player) {
         ItemStack[] contents = player.getInventory().getContents();
         for (int slot = 0; slot < contents.length; slot++) {
@@ -254,15 +289,30 @@ public class RoleManager {
         player.setGlowing(shouldGlow);
     }
 
-    /** Uebernimmt geaenderte Einstellungen, etwa aus dem Menue. */
+    /** Uebernimmt geaenderte Einstellungen, etwa Namen, Farben oder Namensschilder. */
     public void applySettings() {
+        hiderTeam.color(config.getHiderColor());
+        seekerTeam.color(config.getSeekerColor());
+
         Team.OptionStatus status = config.isNametagVisibility()
                 ? Team.OptionStatus.ALWAYS
                 : Team.OptionStatus.NEVER;
         hiderTeam.setOption(Team.Option.NAME_TAG_VISIBILITY, status);
 
         for (Player player : Bukkit.getOnlinePlayers()) {
+            applyTeam(player);
             updateGlow(player);
+        }
+    }
+
+    private void applyTeam(Player player) {
+        String entry = player.getName();
+        if (isSeeker(player)) {
+            hiderTeam.removeEntry(entry);
+            seekerTeam.addEntry(entry);
+        } else {
+            seekerTeam.removeEntry(entry);
+            hiderTeam.addEntry(entry);
         }
     }
 
@@ -271,25 +321,22 @@ public class RoleManager {
     /** Stellt Spielbrett und Teamzugehoerigkeit beim Betreten wieder her. */
     public void onPlayerJoin(Player player) {
         player.setScoreboard(board);
-
-        switch (getRole(player)) {
-            case HIDER -> hiderTeam.addEntry(player.getName());
-            case SEEKER -> {
-                seekerTeam.addEntry(player.getName());
-                updateGlow(player);
-            }
-            case NONE -> {
-            }
-        }
+        applyTeam(player);
+        updateGlow(player);
     }
 
     // ── Aufraeumen ──────────────────────────────────────────────────────────
 
-    private void clearVisuals(Player player) {
-        hiderTeam.removeEntry(player.getName());
-        seekerTeam.removeEntry(player.getName());
-        player.setGlowing(false);
-        removeSeekerSword(player);
+    private void clearOfflineEntries(Team team) {
+        Set<String> online = new HashSet<>();
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            online.add(player.getName());
+        }
+        for (String entry : new ArrayList<>(team.getEntries())) {
+            if (!online.contains(entry)) {
+                team.removeEntry(entry);
+            }
+        }
     }
 
     /** Loest die Teams wieder auf, damit beim Neuladen nichts zurueckbleibt. */
@@ -313,14 +360,13 @@ public class RoleManager {
         }
     }
 
-    private Team createTeam(String name, NamedTextColor color) {
+    private Team createTeam(String name) {
         Team existing = board.getTeam(name);
         if (existing != null) {
             existing.unregister();
         }
 
         Team team = board.registerNewTeam(name);
-        team.color(color);
         // Schaden untereinander regelt der CombatListener, nicht das Team.
         team.setAllowFriendlyFire(true);
         return team;
