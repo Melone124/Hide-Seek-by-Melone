@@ -1,0 +1,5 @@
+# HideAndSeak - Konfiguration
+#
+# Die eigentlichen Spiel-Einstellungen (Phasen-Dauern, Spawns, Border, Schutz)
+# kommen in Phase 1 dazu. Diese Datei existiert bereits, damit der Config-Pfad
+# von Anfang an steht.

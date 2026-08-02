@@ -1,0 +1,8 @@
+name: HideAndSeak
+version: '${version}'
+main: de.melone.hideandseak.HideAndSeak
+api-version: '1.21'
+author: Melone
+description: Hide and Seek Spielmodus mit Phasen, Rollen, Border-Management und Scoreboard.
+
+# Commands und Permissions folgen in Phase 3.
