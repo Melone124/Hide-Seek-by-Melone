@@ -1,5 +1,14 @@
 package de.melone.hideandseak;
 
+import de.melone.hideandseak.command.BaseCommand;
+import de.melone.hideandseak.command.BorderCommand;
+import de.melone.hideandseak.command.GameCommand;
+import de.melone.hideandseak.command.HelpCommand;
+import de.melone.hideandseak.command.InfoCommand;
+import de.melone.hideandseak.command.ReviveCommand;
+import de.melone.hideandseak.command.RoleCommand;
+import de.melone.hideandseak.command.SetupCommand;
+import de.melone.hideandseak.command.SpawnCommand;
 import de.melone.hideandseak.gui.ChatInput;
 import de.melone.hideandseak.gui.MainMenu;
 import de.melone.hideandseak.gui.MenuListener;
@@ -18,6 +27,7 @@ import de.melone.hideandseak.manager.ScoreboardManager;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
+import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scoreboard.Scoreboard;
 
@@ -88,6 +98,8 @@ public final class HideAndSeak extends JavaPlugin {
 
         borderManager.applyLobbyBorder();
 
+        registerCommands();
+
         warnAboutMissingSpawns();
 
         getLogger().info("HideAndSeak v" + getPluginMeta().getVersion() + " aktiviert.");
@@ -149,6 +161,43 @@ public final class HideAndSeak extends JavaPlugin {
     private void registerListeners(Listener... listeners) {
         for (Listener listener : listeners) {
             getServer().getPluginManager().registerEvents(listener, this);
+        }
+    }
+
+    /**
+     * Haengt die Befehle ein. Mehrere Befehle teilen sich eine Klasse, wenn sie
+     * zusammengehoeren - welcher gemeint war, steht im Namen, mit dem der
+     * Befehl aufgerufen wurde.
+     */
+    private void registerCommands() {
+        GameCommand game = new GameCommand(this);
+        bind(game, "start", "stop", "pause", "ende", "phase");
+
+        RoleCommand roles = new RoleCommand(this);
+        bind(roles, "hider", "seeker", "zuschauer", "rollen");
+
+        SpawnCommand spawns = new SpawnCommand(this);
+        bind(spawns, "setlobbyspawn", "setgamespawn", "lobbycenter", "gamecenter",
+                "lobbyborder", "gameborder");
+
+        SetupCommand setup = new SetupCommand(this);
+        bind(setup, "setup", "build", "hsreload");
+
+        bind(new BorderCommand(this), "border");
+        bind(new ReviveCommand(this), "wiederbeleben");
+        bind(new InfoCommand(this), "info");
+        bind(new HelpCommand(this), "hshelp");
+    }
+
+    private void bind(BaseCommand handler, String... names) {
+        for (String name : names) {
+            PluginCommand command = getCommand(name);
+            if (command == null) {
+                getLogger().warning("Befehl '" + name + "' fehlt in der plugin.yml.");
+                continue;
+            }
+            command.setExecutor(handler);
+            command.setTabCompleter(handler);
         }
     }
 

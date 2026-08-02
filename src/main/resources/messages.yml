@@ -75,6 +75,40 @@ bossbar:
   paused-suffix: "<yellow> (pausiert)</yellow>"
 
 
+# ── Befehle ────────────────────────────────────────────────────────────────
+#
+#  <spieler> = betroffener Spielername, <rolle> = Rollenname,
+#  <befehl> = richtige Schreibweise, <wert> = gesetzter Wert
+
+command:
+  no-permission: "<red>Dafuer fehlt dir die Berechtigung.</red>"
+  players-only: "<red>Das geht nur im Spiel, nicht von der Konsole.</red>"
+  player-not-found: "<red>Es ist niemand namens <spieler> online.</red>"
+  usage: "<gray>Benutzung: <white><befehl></white></gray>"
+  number-expected: "<red><wert> ist keine Zahl.</red>"
+
+  role-assigned: "<green><spieler> ist jetzt <rolle>.</green>"
+  role-list: "<gray><rolle> (<anzahl>): <white><spieler></white></gray>"
+  role-list-empty: "<gray><rolle>: <white>niemand</white></gray>"
+  roles-reset: "<green>Alle sind wieder <rolle>.</green>"
+  random-assigned: "<green><anzahl> <rolle> ausgelost.</green>"
+
+  revive-done: "<green><spieler> ist wieder im Spiel.</green>"
+  revive-not-allowed: "<red>Nur <rolle> und die Serverleitung koennen jemanden zurueckholen.</red>"
+  revive-not-out: "<red><spieler> ist gar nicht draussen.</red>"
+
+  spawn-set: "<green>Spawn uebernommen.</green>"
+  center-set: "<green>Mittelpunkt uebernommen.</green>"
+  radius-set: "<green>Radius auf <wert> gesetzt.</green>"
+
+  build-on: "<green>Baumodus an.</green> <gray>Du kannst die Karte veraendern.</gray>"
+  build-off: "<yellow>Baumodus aus.</yellow>"
+
+  reloaded: "<green>Einstellungen und Texte neu geladen.</green>"
+  phase-set: "<green>Phase auf <wert> gesetzt.</green>"
+  phase-unknown: "<red><wert> ist keine Phase.</red> <gray>Moeglich: lobby, hiding, seeking, game_over</gray>"
+
+
 # ── Seitenleiste ───────────────────────────────────────────────────────────
 #
 #  Platzhalter je Zeile:

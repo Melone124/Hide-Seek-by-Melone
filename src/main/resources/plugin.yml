@@ -5,4 +5,74 @@ api-version: '1.21'
 author: Melone
 description: Hide and Seek Spielmodus mit Phasen, Rollen, Border-Management und Scoreboard.
 
-# Commands und Permissions folgen in Phase 3.
+permissions:
+  hideandseak.op:
+    description: Zugriff auf alle Verwaltungsbefehle
+    default: op
+
+commands:
+  # ── Fuer alle ──
+  hshelp:
+    description: Uebersicht aller Befehle
+    aliases: [befehle]
+  info:
+    description: Was gerade laeuft
+  wiederbeleben:
+    description: Jemanden zurueck ins Spiel holen
+    usage: /wiederbeleben <spieler>
+    aliases: [revive]
+
+  # ── Rundensteuerung ──
+  start:
+    description: Runde starten
+  stop:
+    description: Runde abbrechen
+  pause:
+    description: Pausieren oder fortsetzen
+  ende:
+    description: Runde regulaer beenden
+  phase:
+    description: Direkt in eine Phase springen
+    usage: /phase <lobby|hiding|seeking|game_over>
+
+  # ── Rollen ──
+  hider:
+    description: Versteckte verwalten
+    usage: /hider <add|remove|list> [spieler]
+  seeker:
+    description: Suchende verwalten
+    usage: /seeker <add|remove|list|random> [spieler|anzahl]
+  zuschauer:
+    description: Zuschauer verwalten
+    usage: /zuschauer <add|remove|list> [spieler]
+    aliases: [spectator]
+  rollen:
+    description: Rollenuebersicht oder alle zuruecksetzen
+    usage: /rollen [reset]
+
+  # ── Spawns und Weltgrenze ──
+  setlobbyspawn:
+    description: Lobby-Spawn auf deine Position setzen
+  setgamespawn:
+    description: Spielfeld-Spawn auf deine Position setzen
+  lobbycenter:
+    description: Mittelpunkt der Lobby-Grenze setzen
+  gamecenter:
+    description: Mittelpunkt der Spielfeld-Grenze setzen
+  lobbyborder:
+    description: Radius der Lobby-Grenze
+    usage: /lobbyborder <radius>
+  gameborder:
+    description: Radius der Spielfeld-Grenze
+    usage: /gameborder <radius>
+  border:
+    description: Weltgrenze von Hand steuern
+    usage: /border <set|shrink|stop|info>
+
+  # ── Einstellungen ──
+  setup:
+    description: Alle Einstellungen im Menue
+  build:
+    description: Baumodus umschalten
+  hsreload:
+    description: Einstellungen und Texte neu laden
