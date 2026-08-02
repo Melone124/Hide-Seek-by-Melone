@@ -13,3 +13,10 @@ out/
 
 # Release-Archiv (JARs werden nicht versioniert, nur der Quellcode)
 versions/
+
+# Interne Arbeitsdokumente - bleiben bewusst lokal und nicht im oeffentlichen Repo
+PLAN.md
+FEATURES.md
+MODRINTH.md
+AGENT_RULES.md
+HideAndSeak-2.0-Rewrite-Plan.pdf
