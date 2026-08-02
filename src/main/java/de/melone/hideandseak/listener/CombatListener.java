@@ -82,7 +82,7 @@ public class CombatListener implements Listener {
         // Ueber den zentralen Weg statt ueber toedlichen Schaden. Das spart
         // Todesmeldung, herumliegende Gegenstaende und Wiederbelebung - und
         // die Platzierung wird ueberall gleich berechnet.
-        phases.eliminate(victim);
+        phases.eliminate(victim, PhaseManager.EliminationReason.FOUND, attacker);
 
         messages.broadcast("game.player-found",
                 MessageManager.placeholder("spieler", victim.getName()),
@@ -150,6 +150,6 @@ public class CombatListener implements Listener {
         }
 
         // Wer waehrend der Runde stirbt, ist raus - nicht wieder dabei.
-        phases.eliminate(event.getPlayer());
+        phases.eliminate(event.getPlayer(), PhaseManager.EliminationReason.DEATH, null);
     }
 }

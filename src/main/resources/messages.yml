@@ -109,6 +109,22 @@ command:
   phase-unknown: "<red><wert> ist keine Phase.</red> <gray>Moeglich: lobby, hiding, seeking, game_over</gray>"
 
 
+# ── Auswertung ─────────────────────────────────────────────────────────────
+#
+#  <platz> = Platzierung, <spieler> = Name oder mehrere durch Komma getrennt
+
+stats:
+  header: "<gold><bold>Ergebnis</bold></gold>"
+  line-survived: "<gold><platz>.</gold> <white><spieler></white> <green>ueberlebt</green>"
+  line-eliminated: "<gray><platz>.</gray> <white><spieler></white>"
+  nobody: "<gray>Niemand hat mitgespielt.</gray>"
+
+  # Fuer /stats
+  none-yet: "<gray>Es wurde noch keine Runde gespielt.</gray>"
+  aborted: "<yellow>Die letzte Runde wurde abgebrochen - es gibt kein Ergebnis.</yellow>"
+  summary: "<gray>Vom <white><datum></white>, Dauer <white><dauer></white></gray>"
+
+
 # ── Seitenleiste ───────────────────────────────────────────────────────────
 #
 #  Platzhalter je Zeile:

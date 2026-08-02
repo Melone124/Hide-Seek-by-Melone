@@ -49,6 +49,16 @@ public class PhaseManager {
         }
     }
 
+    /** Wodurch jemand aus der Runde ausgeschieden ist. */
+    public enum EliminationReason {
+        /** Von einem Suchenden mit der ausgeteilten Waffe getroffen. */
+        FOUND,
+        /** Zu lange ausserhalb der Weltgrenze. */
+        BORDER,
+        /** Lava, Sturz, Ersticken - alles, was das Plugin nicht abfaengt. */
+        DEATH
+    }
+
     /** Warum ein Rundenstart nicht geklappt hat. */
     public enum StartFailure {
         ROUND_ALREADY_RUNNING,
@@ -93,6 +103,9 @@ public class PhaseManager {
     private final MessageManager messages;
     private final List<PhaseListener> listeners = new ArrayList<>();
 
+    /** Wird nachgereicht, weil die Auswertung ihrerseits die Rollen braucht. */
+    private StatsManager stats;
+
     private Phase phase = Phase.LOBBY;
     private int remainingSeconds;
     private boolean paused;
@@ -110,6 +123,10 @@ public class PhaseManager {
 
     public void addListener(PhaseListener listener) {
         listeners.add(listener);
+    }
+
+    public void setStatsManager(StatsManager stats) {
+        this.stats = stats;
     }
 
     // ── Zustand ─────────────────────────────────────────────────────────────
@@ -175,6 +192,13 @@ public class PhaseManager {
     public void stopGame() {
         boolean wasRunning = phase != Phase.LOBBY;
         paused = false;
+
+        // Als Abbruch festhalten, damit spaeter niemand ein halbes Ergebnis
+        // fuer ein richtiges haelt.
+        if (stats != null) {
+            stats.onRoundEnd(true);
+        }
+
         transitionTo(Phase.LOBBY);
 
         if (wasRunning) {
@@ -216,11 +240,13 @@ public class PhaseManager {
      * sich unterschiedlich verhielten, weshalb die Platzierung je nach
      * Ausscheidegrund unterschiedlich berechnet wurde.
      */
-    public void eliminate(Player player) {
+    public void eliminate(Player player, EliminationReason reason, Player by) {
         player.setGameMode(GameMode.SPECTATOR);
         player.setGlowing(false);
 
-        // Die Auswertung der Platzierung kommt in Phase 4 dazu.
+        if (stats != null) {
+            stats.onElimination(player, reason, by);
+        }
 
         checkForGameEnd();
     }
@@ -238,6 +264,11 @@ public class PhaseManager {
         roles.setRole(player, RoleManager.Role.HIDER);
         player.setGameMode(GameMode.SURVIVAL);
         clearEffects(player);
+
+        // Sonst stuende er in der Rangliste, obwohl er wieder mitspielt.
+        if (stats != null) {
+            stats.onRevive(player);
+        }
 
         Location target = isRoundRunning() ? config.getGameSpawn() : config.getLobbySpawn();
         if (target != null) {
@@ -332,6 +363,10 @@ public class PhaseManager {
                     PotionEffectType.BLINDNESS, PotionEffect.INFINITE_DURATION, 0, false, false));
         }
 
+        if (stats != null) {
+            stats.onRoundStart();
+        }
+
         int duration = config.getHidingDuration();
         startPhaseTimer(duration, config.getCountdownColorHiding());
 
@@ -369,6 +404,14 @@ public class PhaseManager {
         }
 
         messages.broadcast("game.round-ended");
+
+        // Rangliste bekanntgeben, sobald die Runde abgeschlossen ist.
+        if (stats != null) {
+            StatsManager.Round round = stats.onRoundEnd(false);
+            if (round != null) {
+                broadcastRanking(round);
+            }
+        }
 
         // Zurueck in die Lobby, ohne dass jemand eingreifen muss. In der
         // Vorversion blieb das Spiel hier nach jeder Runde stehen.
@@ -521,5 +564,24 @@ public class PhaseManager {
 
     private void clearEffects(Player player) {
         player.removePotionEffect(PotionEffectType.BLINDNESS);
+    }
+
+    /** Gibt die Rangliste im Chat aus - die ersten zehn Plaetze. */
+    private void broadcastRanking(StatsManager.Round round) {
+        messages.broadcast("stats.header");
+
+        int shown = 0;
+        for (StatsManager.Rank rank : round.ranking()) {
+            if (shown++ >= 10) {
+                break;
+            }
+            messages.broadcast(rank.survived() ? "stats.line-survived" : "stats.line-eliminated",
+                    MessageManager.placeholder("platz", rank.place()),
+                    MessageManager.placeholder("spieler", String.join(", ", rank.players())));
+        }
+
+        if (round.ranking().isEmpty()) {
+            messages.broadcast("stats.nobody");
+        }
     }
 }

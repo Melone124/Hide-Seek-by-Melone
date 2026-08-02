@@ -115,6 +115,6 @@ public class BorderEnforcer {
         messages.send(player, "border.eliminated");
 
         // Ueber den zentralen Weg, damit Ausscheiden ueberall gleich ablaeuft.
-        phases.eliminate(player);
+        phases.eliminate(player, PhaseManager.EliminationReason.BORDER, null);
     }
 }

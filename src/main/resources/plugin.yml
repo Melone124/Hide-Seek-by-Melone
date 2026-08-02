@@ -17,6 +17,8 @@ commands:
     aliases: [befehle]
   info:
     description: Was gerade laeuft
+  stats:
+    description: Ergebnis der letzten Runde
   wiederbeleben:
     description: Jemanden zurueck ins Spiel holen
     usage: /wiederbeleben <spieler>

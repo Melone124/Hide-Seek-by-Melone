@@ -9,6 +9,7 @@ import de.melone.hideandseak.command.ReviveCommand;
 import de.melone.hideandseak.command.RoleCommand;
 import de.melone.hideandseak.command.SetupCommand;
 import de.melone.hideandseak.command.SpawnCommand;
+import de.melone.hideandseak.command.StatsCommand;
 import de.melone.hideandseak.gui.ChatInput;
 import de.melone.hideandseak.gui.MainMenu;
 import de.melone.hideandseak.gui.MenuListener;
@@ -24,6 +25,7 @@ import de.melone.hideandseak.manager.MessageManager;
 import de.melone.hideandseak.manager.PhaseManager;
 import de.melone.hideandseak.manager.RoleManager;
 import de.melone.hideandseak.manager.ScoreboardManager;
+import de.melone.hideandseak.manager.StatsManager;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
@@ -51,6 +53,7 @@ public final class HideAndSeak extends JavaPlugin {
     private BorderEnforcer borderEnforcer;
     private BuildModeManager buildModeManager;
     private ScoreboardManager scoreboardManager;
+    private StatsManager statsManager;
     private ChatInput chatInput;
     private MainMenu mainMenu;
 
@@ -72,6 +75,9 @@ public final class HideAndSeak extends JavaPlugin {
 
         this.borderEnforcer = new BorderEnforcer(this, configManager, phaseManager, messageManager);
         borderEnforcer.start();
+
+        this.statsManager = new StatsManager(this, roleManager);
+        phaseManager.setStatsManager(statsManager);
 
         this.buildModeManager = new BuildModeManager();
 
@@ -153,6 +159,10 @@ public final class HideAndSeak extends JavaPlugin {
         return scoreboardManager;
     }
 
+    public StatsManager getStatsManager() {
+        return statsManager;
+    }
+
     /** Das Einstellungsmenue. Wird in Phase 3 an /setup gehaengt. */
     public MainMenu getMainMenu() {
         return mainMenu;
@@ -186,6 +196,7 @@ public final class HideAndSeak extends JavaPlugin {
         bind(new BorderCommand(this), "border");
         bind(new ReviveCommand(this), "wiederbeleben");
         bind(new InfoCommand(this), "info");
+        bind(new StatsCommand(this), "stats");
         bind(new HelpCommand(this), "hshelp");
     }
 

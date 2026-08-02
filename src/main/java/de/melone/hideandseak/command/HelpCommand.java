@@ -20,6 +20,7 @@ public class HelpCommand extends BaseCommand {
     private static final Entry[] ENTRIES = {
             new Entry("/hshelp", "Diese Uebersicht", false),
             new Entry("/info", "Was gerade laeuft", false),
+            new Entry("/stats", "Ergebnis der letzten Runde", false),
             new Entry("/wiederbeleben <spieler>", "Jemanden zurueckholen (auch fuer Suchende)", false),
 
             new Entry("/setup", "Alle Einstellungen im Menue", true),
