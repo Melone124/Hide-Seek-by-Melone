@@ -1,12 +1,18 @@
 package de.melone.hideandseak;
 
+import de.melone.hideandseak.listener.CombatListener;
+import de.melone.hideandseak.listener.ConnectionListener;
+import de.melone.hideandseak.listener.MovementListener;
+import de.melone.hideandseak.listener.WorldProtectionListener;
 import de.melone.hideandseak.manager.BorderEnforcer;
 import de.melone.hideandseak.manager.BorderManager;
+import de.melone.hideandseak.manager.BuildModeManager;
 import de.melone.hideandseak.manager.ConfigManager;
 import de.melone.hideandseak.manager.PhaseManager;
 import de.melone.hideandseak.manager.RoleManager;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scoreboard.Scoreboard;
 
@@ -27,8 +33,7 @@ public final class HideAndSeak extends JavaPlugin {
     private PhaseManager phaseManager;
     private BorderManager borderManager;
     private BorderEnforcer borderEnforcer;
-
-    // Weitere Manager folgen in den naechsten Bloecken von Phase 1.
+    private BuildModeManager buildModeManager;
 
     @Override
     public void onEnable() {
@@ -47,6 +52,14 @@ public final class HideAndSeak extends JavaPlugin {
 
         this.borderEnforcer = new BorderEnforcer(this, configManager, phaseManager);
         borderEnforcer.start();
+
+        this.buildModeManager = new BuildModeManager();
+
+        registerListeners(
+                new ConnectionListener(phaseManager, roleManager, buildModeManager),
+                new MovementListener(phaseManager, roleManager, buildModeManager),
+                new CombatListener(configManager, phaseManager, roleManager),
+                new WorldProtectionListener(configManager, buildModeManager));
 
         // Beim Neuladen im laufenden Betrieb sind bereits Spieler online.
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -91,6 +104,16 @@ public final class HideAndSeak extends JavaPlugin {
 
     public BorderManager getBorderManager() {
         return borderManager;
+    }
+
+    public BuildModeManager getBuildModeManager() {
+        return buildModeManager;
+    }
+
+    private void registerListeners(Listener... listeners) {
+        for (Listener listener : listeners) {
+            getServer().getPluginManager().registerEvents(listener, this);
+        }
     }
 
     /**
