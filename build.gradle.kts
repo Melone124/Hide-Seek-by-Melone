@@ -6,7 +6,7 @@ group = "de.melone.hideandseak"
 
 // Versions-Archiv-Pattern: vor jedem Release hochstufen.
 // Start bei 0.1.0 (Neuentwicklung) -> 2.0.0 sobald das Phase-4b-Gate besteht.
-version = "0.1.0"
+version = "0.2.0"
 
 // 1.21.x laeuft auf Java 21.
 java {
