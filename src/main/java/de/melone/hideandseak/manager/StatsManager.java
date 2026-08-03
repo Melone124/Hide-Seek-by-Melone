@@ -108,6 +108,14 @@ public class StatsManager {
         if (!recording) {
             return;
         }
+
+        // Nur Versteckte werden gewertet. Suchende koennen zwar ebenfalls
+        // ausscheiden, etwa ausserhalb der Weltgrenze, stehen aber nicht im
+        // Wettbewerb ums Ueberleben und gehoeren damit nicht in die Rangliste.
+        if (!roles.isHider(player)) {
+            return;
+        }
+
         eliminations.add(new Elimination(
                 player.getName(), reason, by == null ? null : by.getName(), elapsedSeconds()));
     }

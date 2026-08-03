@@ -106,6 +106,10 @@ command:
 
   reloaded: "<green>Einstellungen und Texte neu geladen.</green>"
   phase-set: "<green>Phase auf <wert> gesetzt.</green>"
+
+  setup-mode-on: "<green>Bauphase an.</green> <gray>Die Weltgrenze ist aufgehoben - du kannst dich frei bewegen und alles einstellen.</gray>"
+  setup-mode-off: "<yellow>Bauphase aus.</yellow> <gray>Die Weltgrenze gilt wieder.</gray>"
+  setup-mode-running: "<red>Das geht nicht waehrend einer laufenden Runde.</red>"
   phase-unknown: "<red><wert> ist keine Phase.</red> <gray>Moeglich: lobby, hiding, seeking, game_over</gray>"
 
 
@@ -144,6 +148,7 @@ scoreboard:
     idle: "<blue>steht still</blue>"
     shrinking: "<red>schrumpft</red>"
     paused: "<yellow>angehalten</yellow>"
+    setup: "<light_purple>Bauphase</light_purple>"
 
   line-phase: "<gray>Phase</gray>  <white><phase></white>"
   line-time: "<gray>Zeit</gray>  <white><zeit></white>"

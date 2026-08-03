@@ -166,6 +166,11 @@ border:
     x: 0.0
     z: 0.0
 
+  # Bauphase: hebt die Grenze voruebergehend auf, damit sich alles in Ruhe
+  # einrichten laesst. Wird ueber /bauphase oder das Menue umgeschaltet und
+  # hier nur gesichert, damit ein Neustart sie nicht aus Versehen beendet.
+  setup-mode: false
+
   # Schrittweises Schrumpfen waehrend der Suchphase.
   #
   # Beispiel mit den Standardwerten und Radius 500:

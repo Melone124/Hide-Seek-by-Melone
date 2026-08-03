@@ -305,15 +305,23 @@ public class PhaseManager {
         Phase previous = this.phase;
         this.phase = target;
 
-        for (PhaseListener listener : listeners) {
-            listener.onPhaseChanged(previous, target);
-        }
-
         switch (target) {
             case LOBBY -> enterLobby();
             case HIDING -> enterHiding();
             case SEEKING -> enterSeeking();
             case GAME_OVER -> enterGameOver();
+        }
+
+        // Erst teleportieren, dann die Weltgrenze umstellen. Andersherum stuenden
+        // Spieler kurz ausserhalb und naehmen Schaden - genau daran krankte der
+        // Wechsel zurueck in die Lobby.
+        //
+        // Hat der Wechsel selbst schon einen weiteren ausgeloest, etwa weil die
+        // Runde sofort entschieden war, hat der bereits Bescheid gesagt.
+        if (this.phase == target) {
+            for (PhaseListener listener : listeners) {
+                listener.onPhaseChanged(previous, target);
+            }
         }
     }
 
@@ -356,9 +364,14 @@ public class PhaseManager {
             }
         }
 
-        // Suchende bleiben blind, bis die Suchphase beginnt. Bewegungsunfaehig
-        // macht sie zusaetzlich der Listener aus Block 5.
+        // Suchende kommen ebenfalls schon jetzt aufs Spielfeld - blind und
+        // bewegungsunfaehig, sie bekommen also nichts mit. Blieben sie in der
+        // Lobby, staenden sie ausserhalb der Spielfeld-Grenze und naehmen
+        // Schaden, sobald diese gilt.
         for (Player seeker : roles.getSeekers()) {
+            if (gameSpawn != null) {
+                seeker.teleport(gameSpawn);
+            }
             seeker.addPotionEffect(new PotionEffect(
                     PotionEffectType.BLINDNESS, PotionEffect.INFINITE_DURATION, 0, false, false));
         }

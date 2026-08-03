@@ -73,7 +73,7 @@ public final class HideAndSeak extends JavaPlugin {
         this.borderManager = new BorderManager(this, configManager);
         phaseManager.addListener(borderManager);
 
-        this.borderEnforcer = new BorderEnforcer(this, configManager, phaseManager, messageManager);
+        this.borderEnforcer = new BorderEnforcer(this, configManager, phaseManager, messageManager, borderManager);
         borderEnforcer.start();
 
         this.statsManager = new StatsManager(this, roleManager);
@@ -102,7 +102,8 @@ public final class HideAndSeak extends JavaPlugin {
             roleManager.onPlayerJoin(player);
         }
 
-        borderManager.applyLobbyBorder();
+        // refresh statt applyLobbyBorder, damit eine laufende Bauphase bestehen bleibt.
+        borderManager.refresh();
 
         registerCommands();
 
@@ -191,7 +192,7 @@ public final class HideAndSeak extends JavaPlugin {
                 "lobbyborder", "gameborder");
 
         SetupCommand setup = new SetupCommand(this);
-        bind(setup, "setup", "build", "hsreload");
+        bind(setup, "setup", "build", "hsreload", "bauphase");
 
         bind(new BorderCommand(this), "border");
         bind(new ReviveCommand(this), "wiederbeleben");

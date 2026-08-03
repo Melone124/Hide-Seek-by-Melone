@@ -44,6 +44,7 @@ public class HelpCommand extends BaseCommand {
             new Entry("/border <set|shrink|stop|info>", "Weltgrenze von Hand steuern", true),
 
             new Entry("/build", "Baumodus umschalten", true),
+            new Entry("/bauphase", "Weltgrenze zum Einrichten aufheben", true),
             new Entry("/hsreload", "Einstellungen und Texte neu laden", true)
     };
 

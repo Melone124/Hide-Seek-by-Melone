@@ -30,6 +30,7 @@ public class BorderEnforcer {
     private final ConfigManager config;
     private final PhaseManager phases;
     private final MessageManager messages;
+    private final BorderManager border;
 
     /** Wie lange jemand ununterbrochen ausserhalb der Grenze ist, in Sekunden. */
     private final Map<UUID, Integer> secondsOutside = new HashMap<>();
@@ -37,11 +38,12 @@ public class BorderEnforcer {
     private BukkitTask task;
 
     public BorderEnforcer(HideAndSeak plugin, ConfigManager config, PhaseManager phases,
-                          MessageManager messages) {
+                          MessageManager messages, BorderManager border) {
         this.plugin = plugin;
         this.config = config;
         this.phases = phases;
         this.messages = messages;
+        this.border = border;
     }
 
     public void start() {
@@ -58,7 +60,8 @@ public class BorderEnforcer {
     }
 
     private void tick() {
-        if (!phases.isRoundRunning() || phases.isPaused()) {
+        // Im Einrichtungsmodus gilt keine Grenze, also auch kein Ausscheiden.
+        if (!phases.isRoundRunning() || phases.isPaused() || border.isSetupMode()) {
             return;
         }
 

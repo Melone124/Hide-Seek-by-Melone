@@ -23,6 +23,7 @@ public class SetupCommand extends BaseCommand {
             case "setup" -> openMenu(sender);
             case "build" -> toggleBuild(sender);
             case "hsreload" -> reload(sender);
+            case "bauphase" -> toggleSetupMode(sender);
             default -> {
             }
         }
@@ -42,6 +43,22 @@ public class SetupCommand extends BaseCommand {
         }
         boolean building = plugin.getBuildModeManager().toggle(player);
         msg(sender, building ? "command.build-on" : "command.build-off");
+    }
+
+    /**
+     * Hebt die Weltgrenze auf, damit sich alles in Ruhe einrichten laesst.
+     * Waehrend einer laufenden Runde bleibt das gesperrt - sonst waere das
+     * Spielfeld mitten im Spiel offen.
+     */
+    private void toggleSetupMode(CommandSender sender) {
+        if (plugin.getPhaseManager().isRoundRunning()) {
+            msg(sender, "command.setup-mode-running");
+            return;
+        }
+
+        boolean active = !plugin.getBorderManager().isSetupMode();
+        plugin.getBorderManager().setSetupMode(active);
+        msg(sender, active ? "command.setup-mode-on" : "command.setup-mode-off");
     }
 
     private void reload(CommandSender sender) {

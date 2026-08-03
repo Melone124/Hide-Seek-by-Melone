@@ -49,11 +49,11 @@ public class DisplayMenu extends Menu {
                 config.getTitleAnimation(), ANIMATIONS,
                 value -> config.setTitleAnimation(value), DisplayMenu::animationLabel);
 
-        cycle(14, Material.ORANGE_DYE, "Erste Farbe",
+        cycle(14, Menu::dyeOf, "Erste Farbe",
                 "Grundfarbe der Ueberschrift.",
                 config.getTitleColor(), COLORS, config::setTitleColor, Menu::colorLabel);
 
-        cycle(15, Material.YELLOW_DYE, "Zweite Farbe",
+        cycle(15, Menu::dyeOf, "Zweite Farbe",
                 "Nur bei Pulsieren und Blinken.",
                 config.getTitleSecondaryColor(), COLORS,
                 config::setTitleSecondaryColor, Menu::colorLabel);
@@ -79,11 +79,11 @@ public class DisplayMenu extends Menu {
                 config.getSponsorAnimation(), ANIMATIONS,
                 value -> config.setSponsorAnimation(value), DisplayMenu::animationLabel);
 
-        cycle(32, Material.LIGHT_GRAY_DYE, "Erste Farbe",
+        cycle(32, Menu::dyeOf, "Erste Farbe",
                 "Grundfarbe der Sponsorenzeile.",
                 config.getSponsorColor(), COLORS, config::setSponsorColor, Menu::colorLabel);
 
-        cycle(33, Material.WHITE_DYE, "Zweite Farbe",
+        cycle(33, Menu::dyeOf, "Zweite Farbe",
                 "Nur bei Pulsieren und Blinken.",
                 config.getSponsorSecondaryColor(), COLORS,
                 config::setSponsorSecondaryColor, Menu::colorLabel);
@@ -97,20 +97,20 @@ public class DisplayMenu extends Menu {
         toggle(38, "Leiste oben", "Der grobe Balken am oberen Bildschirmrand.",
                 config.isCountdownEnabled(), config::setCountdownEnabled);
 
-        cycle(40, Material.GREEN_DYE, "Farbe beim Verstecken",
+        cycle(40, DisplayMenu::barDye, "Farbe beim Verstecken",
                 "Farbe des Balkens waehrend der Versteckphase.",
                 config.getCountdownColorHiding(), BAR_COLORS,
-                config::setCountdownColorHiding, value -> value.name().toLowerCase());
+                config::setCountdownColorHiding, DisplayMenu::barColorLabel);
 
-        cycle(41, Material.RED_DYE, "Farbe beim Suchen",
+        cycle(41, DisplayMenu::barDye, "Farbe beim Suchen",
                 "Farbe des Balkens waehrend der Suchphase.",
                 config.getCountdownColorSeeking(), BAR_COLORS,
-                config::setCountdownColorSeeking, value -> value.name().toLowerCase());
+                config::setCountdownColorSeeking, DisplayMenu::barColorLabel);
 
-        cycle(42, Material.STICK, "Form des Balkens",
-                "Durchgehend oder unterteilt.",
+        cycle(42, Material.STICK, "Unterteilung des Balkens",
+                "Ob der Balken durchgehend ist oder in Abschnitte geteilt.",
                 config.getCountdownStyle(), BAR_STYLES,
-                config::setCountdownStyle, value -> value.name().toLowerCase());
+                config::setCountdownStyle, DisplayMenu::barStyleLabel);
 
         back(49, parent);
         fillEmpty();
@@ -129,6 +129,52 @@ public class DisplayMenu extends Menu {
             viewer.sendMessage(text("<green>Text geaendert.</green>"));
             open(viewer);
         }, () -> open(viewer));
+    }
+
+    /** Farbe des Balkens, im Menue selbst eingefaerbt. */
+    private static String barColorLabel(BossBar.Color color) {
+        String tag = switch (color) {
+            case PINK -> "light_purple";
+            case BLUE -> "blue";
+            case RED -> "red";
+            case GREEN -> "green";
+            case YELLOW -> "yellow";
+            case PURPLE -> "dark_purple";
+            case WHITE -> "white";
+        };
+        String name = switch (color) {
+            case PINK -> "Rosa";
+            case BLUE -> "Blau";
+            case RED -> "Rot";
+            case GREEN -> "Gruen";
+            case YELLOW -> "Gelb";
+            case PURPLE -> "Lila";
+            case WHITE -> "Weiss";
+        };
+        return "<" + tag + ">" + name + "</" + tag + ">";
+    }
+
+    private static Material barDye(BossBar.Color color) {
+        return switch (color) {
+            case PINK -> Material.PINK_DYE;
+            case BLUE -> Material.BLUE_DYE;
+            case RED -> Material.RED_DYE;
+            case GREEN -> Material.GREEN_DYE;
+            case YELLOW -> Material.YELLOW_DYE;
+            case PURPLE -> Material.PURPLE_DYE;
+            case WHITE -> Material.WHITE_DYE;
+        };
+    }
+
+    /** Was die Unterteilungen bedeuten - die Namen allein sagen wenig. */
+    private static String barStyleLabel(BossBar.Overlay overlay) {
+        return switch (overlay) {
+            case PROGRESS -> "durchgehend";
+            case NOTCHED_6 -> "6 Abschnitte";
+            case NOTCHED_10 -> "10 Abschnitte";
+            case NOTCHED_12 -> "12 Abschnitte";
+            case NOTCHED_20 -> "20 Abschnitte";
+        };
     }
 
     private static String animationLabel(TextAnimator.Animation animation) {

@@ -342,6 +342,19 @@ public class ConfigManager {
         save();
     }
 
+    /**
+     * Ob die Bauphase laeuft. Wird gesichert, damit ein Serverneustart
+     * mittendrin nicht ploetzlich die Grenze zurueckbringt - und womoeglich
+     * jemanden ausserhalb stehen laesst.
+     */
+    public boolean isBorderSetupMode() {
+        return cfg().getBoolean("border.setup-mode", false);
+    }
+
+    public void setBorderSetupMode(boolean active) {
+        set("border.setup-mode", active);
+    }
+
     public boolean isShrinkEnabled() {
         return cfg().getBoolean("border.shrink.enabled", false);
     }

@@ -89,10 +89,34 @@ public class BorderMenu extends Menu {
                 config.getOutsideEliminateSeconds(), " s", 1, 600, 1, 5,
                 config::setOutsideEliminateSeconds);
 
-        set(42, new ItemBuilder(Material.PAPER)
+        // ── Bauphase ──
+        boolean setup = border.isSetupMode();
+        set(42, new ItemBuilder(setup ? Material.LIME_CONCRETE : Material.SCAFFOLDING)
+                .name(setup ? "<green>Bauphase laeuft" : "<white>Bauphase")
+                .lore("<gray>Hebt die Weltgrenze auf, damit du dich frei</gray>")
+                .lore("<gray>bewegen und alles in Ruhe einstellen kannst.</gray>")
+                .lore("<gray>Werte lassen sich dann setzen, ohne dass die</gray>")
+                .lore("<gray>Grenze sofort um dich herum springt.</gray>")
+                .blank()
+                .lore(setup ? "<green>✔ Keine Grenze aktiv</green>"
+                        : "<gray>Grenze gilt normal</gray>")
+                .hint(plugin.getPhaseManager().isRoundRunning()
+                        ? "Waehrend einer Runde gesperrt"
+                        : "Klicken zum Umschalten")
+                .build(), (player, click) -> {
+            if (plugin.getPhaseManager().isRoundRunning()) {
+                plugin.getMessageManager().send(player, "command.setup-mode-running");
+                return;
+            }
+            border.setSetupMode(!border.isSetupMode());
+            afterChange();
+        });
+
+        set(43, new ItemBuilder(Material.PAPER)
                 .name("<white>Zustand")
-                .lore("<gray>" + (border.isShrinking() ? "<red>schrumpft gerade</red>"
-                        : "<blue>steht still</blue>") + "</gray>")
+                .lore(setup ? "<light_purple>Bauphase - keine Grenze</light_purple>"
+                        : (border.isShrinking() ? "<red>schrumpft gerade</red>"
+                        : "<blue>steht still</blue>"))
                 .build());
 
         back(49, parent);

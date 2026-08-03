@@ -194,6 +194,9 @@ public class ScoreboardManager implements PhaseManager.PhaseListener {
     }
 
     private Component borderStatus() {
+        if (border.isSetupMode()) {
+            return messages.get("scoreboard.border-status.setup");
+        }
         if (phases.isPaused()) {
             return messages.get("scoreboard.border-status.paused");
         }

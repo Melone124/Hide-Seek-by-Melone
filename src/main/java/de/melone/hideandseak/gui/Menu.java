@@ -160,11 +160,29 @@ public abstract class Menu implements InventoryHolder {
         return "<" + name + ">" + name + "</" + name + ">";
     }
 
+    /** Passendes Farbpulver zu einer benannten Farbe. */
+    protected static Material dyeOf(net.kyori.adventure.text.format.NamedTextColor color) {
+        String name = net.kyori.adventure.text.format.NamedTextColor.NAMES.key(color);
+        Material dye = Material.matchMaterial((name == null ? "white" : name) + "_dye");
+        return dye == null ? Material.WHITE_DYE : dye;
+    }
+
     /** Blaettert durch eine feste Liste von Moeglichkeiten. */
     protected <T> void cycle(int slot, Material icon, String name, String description,
                              T current, T[] options, Consumer<T> setter,
                              java.util.function.Function<T, String> label) {
-        ItemBuilder builder = new ItemBuilder(icon)
+        cycle(slot, value -> icon, name, description, current, options, setter, label);
+    }
+
+    /**
+     * Wie oben, aber das Symbol richtet sich nach der Auswahl - so sieht man
+     * die eingestellte Farbe auch am Gegenstand und nicht nur im Text.
+     */
+    protected <T> void cycle(int slot, java.util.function.Function<T, Material> iconOf,
+                             String name, String description,
+                             T current, T[] options, Consumer<T> setter,
+                             java.util.function.Function<T, String> label) {
+        ItemBuilder builder = new ItemBuilder(iconOf.apply(current))
                 .name("<white>" + name)
                 .lore("<gray>" + description + "</gray>")
                 .blank()

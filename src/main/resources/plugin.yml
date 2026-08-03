@@ -78,3 +78,5 @@ commands:
     description: Baumodus umschalten
   hsreload:
     description: Einstellungen und Texte neu laden
+  bauphase:
+    description: Weltgrenze zum Einrichten voruebergehend aufheben

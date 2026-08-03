@@ -3,6 +3,7 @@ package de.melone.hideandseak.manager;
 import de.melone.hideandseak.HideAndSeak;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.NamespacedKey;
@@ -341,9 +342,12 @@ public class RoleManager {
 
     /** Uebernimmt geaenderte Einstellungen, etwa Namen, Farben oder Namensschilder. */
     public void applySettings() {
-        hiderTeam.color(config.getHiderColor());
-        seekerTeam.color(config.getSeekerColor());
-        spectatorTeam.color(config.getSpectatorColor());
+        // Die Rolle steht als fetter, farbiger Vorsatz vor dem Namen. Der Name
+        // selbst bleibt in seiner gewohnten Farbe - so bleibt erkennbar, wer da
+        // steht, und die Rolle springt trotzdem ins Auge.
+        applyPrefix(hiderTeam, Role.HIDER);
+        applyPrefix(seekerTeam, Role.SEEKER);
+        applyPrefix(spectatorTeam, Role.SPECTATOR);
 
         Team.OptionStatus status = config.isNametagVisibility()
                 ? Team.OptionStatus.ALWAYS
@@ -354,6 +358,18 @@ public class RoleManager {
             applyTeam(player);
             updateGlow(player);
         }
+    }
+
+    /** Setzt den Vorsatz "<b>Rolle</b> | " vor die Namen eines Teams. */
+    private void applyPrefix(Team team, Role role) {
+        team.prefix(Component.text(getRoleName(role))
+                .color(getRoleColor(role))
+                .decorate(TextDecoration.BOLD)
+                .append(Component.text(" | ", NamedTextColor.DARK_GRAY)
+                        .decoration(TextDecoration.BOLD, false)));
+
+        // Der Name selbst bleibt unveraendert - nur der Vorsatz ist farbig.
+        team.color(NamedTextColor.WHITE);
     }
 
     private void applyTeam(Player player) {

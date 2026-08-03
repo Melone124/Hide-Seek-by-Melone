@@ -38,7 +38,7 @@ public class RoleMenu extends Menu {
                 .hint("Klicken und im Chat eingeben")
                 .build(), (player, click) -> askForName(player, true));
 
-        cycle(11, Material.GRAY_DYE, "Farbe der Versteckten",
+        cycle(11, Menu::dyeOf, "Farbe der Versteckten",
                 "Faerbt zugleich den Namen und das Leuchten.",
                 config.getHiderColor(), COLORS, color -> {
                     config.setHiderColor(color);
@@ -54,7 +54,7 @@ public class RoleMenu extends Menu {
                 .hint("Klicken und im Chat eingeben")
                 .build(), (player, click) -> askForName(player, false));
 
-        cycle(15, Material.RED_DYE, "Farbe der Suchenden",
+        cycle(15, Menu::dyeOf, "Farbe der Suchenden",
                 "Faerbt zugleich den Namen und das Leuchten.",
                 config.getSeekerColor(), COLORS, color -> {
                     config.setSeekerColor(color);
