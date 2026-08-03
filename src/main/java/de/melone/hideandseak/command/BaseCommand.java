@@ -37,7 +37,12 @@ public abstract class BaseCommand implements CommandExecutor, TabCompleter {
         this.requiresPermission = requiresPermission;
     }
 
-    protected abstract void run(CommandSender sender, String label, String[] args);
+    /**
+     * @param name der Befehlsname aus der plugin.yml - nicht das Getippte.
+     *             Bei einem Alias unterscheiden sich beide, und ein Vergleich
+     *             mit dem Getippten liefe ins Leere.
+     */
+    protected abstract void run(CommandSender sender, String name, String[] args);
 
     /** Was die Vervollstaendigung an dieser Stelle vorschlaegt. */
     protected List<String> complete(CommandSender sender, String[] args) {
@@ -50,7 +55,7 @@ public abstract class BaseCommand implements CommandExecutor, TabCompleter {
             msg(sender, "command.no-permission");
             return true;
         }
-        run(sender, label, args);
+        run(sender, command.getName(), args);
         return true;
     }
 

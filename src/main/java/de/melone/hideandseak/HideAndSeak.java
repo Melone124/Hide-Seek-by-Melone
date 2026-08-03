@@ -182,7 +182,7 @@ public final class HideAndSeak extends JavaPlugin {
      */
     private void registerCommands() {
         GameCommand game = new GameCommand(this);
-        bind(game, "start", "stop", "pause", "ende", "phase");
+        bind(game, "start", "abbrechen", "pause", "ende", "phase");
 
         RoleCommand roles = new RoleCommand(this);
         bind(roles, "hider", "seeker", "zuschauer", "rollen");
@@ -196,7 +196,7 @@ public final class HideAndSeak extends JavaPlugin {
 
         bind(new BorderCommand(this), "border");
         bind(new ReviveCommand(this), "wiederbeleben");
-        bind(new InfoCommand(this), "info");
+        bind(new InfoCommand(this), "hsinfo");
         bind(new StatsCommand(this), "stats");
         bind(new HelpCommand(this), "hshelp");
     }

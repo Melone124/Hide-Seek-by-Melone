@@ -19,13 +19,13 @@ public class HelpCommand extends BaseCommand {
 
     private static final Entry[] ENTRIES = {
             new Entry("/hshelp", "Diese Uebersicht", false),
-            new Entry("/info", "Was gerade laeuft", false),
+            new Entry("/hsinfo", "Was gerade laeuft", false),
             new Entry("/stats", "Ergebnis der letzten Runde", false),
             new Entry("/wiederbeleben <spieler>", "Jemanden zurueckholen (auch fuer Suchende)", false),
 
             new Entry("/setup", "Alle Einstellungen im Menue", true),
             new Entry("/start", "Runde starten", true),
-            new Entry("/stop", "Runde abbrechen", true),
+            new Entry("/abbrechen", "Runde abbrechen", true),
             new Entry("/pause", "Pausieren oder fortsetzen", true),
             new Entry("/ende", "Runde regulaer beenden", true),
             new Entry("/phase <phase>", "Direkt in eine Phase springen", true),

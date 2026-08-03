@@ -27,7 +27,7 @@ public class GameCommand extends BaseCommand {
 
         switch (label.toLowerCase(Locale.ROOT)) {
             case "start" -> start(sender);
-            case "stop" -> phases.stopGame();
+            case "abbrechen" -> phases.stopGame();
             case "pause" -> phases.togglePause();
             case "ende" -> phases.endGame();
             case "phase" -> setPhase(sender, args);

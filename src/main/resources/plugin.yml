@@ -15,42 +15,52 @@ commands:
   hshelp:
     description: Uebersicht aller Befehle
     aliases: [befehle]
-  info:
+  hsinfo:
     description: Was gerade laeuft
+    aliases: [hsstatus]
   stats:
     description: Ergebnis der letzten Runde
+    aliases: [hsstats, ergebnis]
   wiederbeleben:
     description: Jemanden zurueck ins Spiel holen
     usage: /wiederbeleben <spieler>
-    aliases: [revive]
+    aliases: [revive, hsrevive]
 
   # ── Rundensteuerung ──
   start:
     description: Runde starten
-  stop:
-    description: Runde abbrechen
+    aliases: [hsstart]
+  abbrechen:
+    description: Runde abbrechen und alle in die Lobby schicken
+    aliases: [hsstop]
   pause:
     description: Pausieren oder fortsetzen
+    aliases: [hspause]
   ende:
     description: Runde regulaer beenden
+    aliases: [hsende]
   phase:
     description: Direkt in eine Phase springen
     usage: /phase <lobby|hiding|seeking|game_over>
+    aliases: [hsphase]
 
   # ── Rollen ──
   hider:
     description: Versteckte verwalten
     usage: /hider <add|remove|list> [spieler]
+    aliases: [hshider]
   seeker:
     description: Suchende verwalten
     usage: /seeker <add|remove|list|random> [spieler|anzahl]
+    aliases: [hsseeker]
   zuschauer:
     description: Zuschauer verwalten
     usage: /zuschauer <add|remove|list> [spieler]
-    aliases: [spectator]
+    aliases: [spectator, hsspectator]
   rollen:
     description: Rollenuebersicht oder alle zuruecksetzen
     usage: /rollen [reset]
+    aliases: [hsrollen]
 
   # ── Spawns und Weltgrenze ──
   setlobbyspawn:
@@ -70,13 +80,17 @@ commands:
   border:
     description: Weltgrenze von Hand steuern
     usage: /border <set|shrink|stop|info>
+    aliases: [hsborder]
 
   # ── Einstellungen ──
   setup:
     description: Alle Einstellungen im Menue
+    aliases: [hssetup, hsmenu]
   build:
     description: Baumodus umschalten
+    aliases: [hsbuild, baumodus]
   hsreload:
     description: Einstellungen und Texte neu laden
   bauphase:
     description: Weltgrenze zum Einrichten voruebergehend aufheben
+    aliases: [hsbauphase]
